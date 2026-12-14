@@ -35,7 +35,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 
 | Feature | What you get |
 | --- | --- |
-| Import | Paste a chess.com move-list screenshot, or type or paste moves or a PGN |
+| Import | Paste a chess.com game link or a move-list screenshot, or type or paste moves or a PGN |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -49,9 +49,37 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 
 ## Getting a game in
 
-The page opens on an empty start screen. The import bar sits at the top, on the orange pattern.
+The page opens on an empty start screen. The import bar sits at the top, on the orange pattern. On the web version it leads with game links; on claude.ai it leads with screenshots.
 
 ![The empty start screen with the import bar and a summary of what you get](docs/screenshots/start.png)
+
+### From a chess.com game link
+
+On chess.com, open a finished game and copy its address from the browser bar, or press **Share** and copy the link. Then paste it anywhere on the page (Cmd+V or Ctrl+V), or press **Paste a link**.
+
+chess.com's public API can't fetch a single game from its link. It only publishes each player's finished games, month by month. So the first time, the page asks for your chess.com username. It then searches your archive from the newest month back until it finds the game. Your username is remembered in this browser, so after that a pasted link loads straight away.
+
+![The link form with a game link and a username](docs/screenshots/link.png)
+
+A game loaded from a link brings in:
+
+- the moves
+- both players' names and ratings
+- the result, the time control and the date
+- the time you spent on every move, worked out from chess.com's clock times
+
+It also marks which side you played, so the rating guess and study plan are about you.
+
+The page tells you what went wrong if:
+
+- no chess.com player has that username
+- the game isn't in that player's archive (for example another player's game, or one that finished a minute ago)
+- the game is Chess960 or another variant
+- chess.com can't be reached or is busy
+
+These link forms work: `chess.com/game/live/<id>`, `chess.com/game/daily/<id>`, `chess.com/game/<id>`, `chess.com/analysis/game/live/<id>` and the older `chess.com/live/game/<id>`.
+
+> Links only work on the GitHub Pages version, or when you run the page yourself. Pages on claude.ai can't contact other websites, so there the page explains this and links to the web version. Use a screenshot on claude.ai instead.
 
 ### From a chess.com screenshot
 
@@ -73,7 +101,7 @@ Once the moves are in, Stockfish grades the game in your browser, with live prog
 
 ### From moves or a PGN
 
-Press **Type or paste moves** and paste a full PGN or a plain move list such as `1. e4 e5 2. Nf3 Nf6`. Headers, comments, clock tags, variations and results are stripped out. Castling with zeros (`0-0`) and figurine notation (with piece symbols) also work.
+Press **Type or paste moves** and paste a full PGN or a plain move list such as `1. e4 e5 2. Nf3 Nf6`. Player names, ratings and the result are read from the PGN headers, and move times from chess.com's clock tags. Comments and variations are ignored. Castling with zeros (`0-0`) and figurine notation (with piece symbols) also work. If your remembered username matches one of the players, that side is marked as you.
 
 You can also paste a PGN or move list anywhere on the page, and the move box opens with it filled in.
 
@@ -149,7 +177,7 @@ The panel shows:
 - what it's based on: your accuracy, average centipawn loss, and how many blunders and mistakes you made
 - accuracy and a standalone rating estimate for both players
 - your accuracy in the opening, middlegame and endgame
-- the real ratings, if the screenshot showed them
+- the real chess.com ratings, when the link, PGN or screenshot includes them
 
 ---
 
@@ -161,7 +189,7 @@ The panel shows:
 
 **The opening card** names the opening (158 named lines from the main openings) and its ECO code. It says who left known theory, and on which move. It also gives a short note on the opening's key ideas and traps, with a link to explore the position on Lichess.
 
-**Time per move** charts your thinking time per move, coloured by grade, when the screenshot included move times. It points out your longest think and any errors made in under 3 seconds. Without times, this section lists the moves where the game turned instead.
+**Time per move** charts your thinking time per move, coloured by grade, when move times are known (from a game link, a chess.com PGN, or a screenshot that shows them). It points out your longest think and any errors made in under 3 seconds. Without times, this section lists the moves where the game turned instead.
 
 ---
 
@@ -305,9 +333,10 @@ Serve it over HTTP rather than opening the file directly: browsers block Web Wor
 | Chess rules | [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 from cdnjs, for move legality, notation and positions |
 | Pieces | The cburnett set, embedded as data URIs |
 | Fonts | Geist and Geist Mono from Google Fonts |
-| Storage | Games are not saved: every visit starts empty. Only the engine setting is remembered, in the browser's local storage (`debrief.depth`) |
+| Storage | Games are not saved: every visit starts empty. Only the engine setting (`debrief.depth`) and your chess.com username (`debrief.user`) are remembered, in the browser's local storage |
+| Game links | chess.com's [Published-Data API](https://www.chess.com/news/view/published-data-api) (`api.chess.com`), called from your browser |
 
-Your game data stays in your browser. The only exception is on claude.ai, where the screenshot and the engine review are sent to Claude.
+Your game data stays in your browser, with two exceptions. A game link sends your username to chess.com's public API to read your game archive. On claude.ai, the screenshot and the engine review are sent to Claude.
 
 ---
 
@@ -316,13 +345,14 @@ Your game data stays in your browser. The only exception is on claude.ai, where 
 | Feature | claude.ai artifact | GitHub Pages or local |
 | --- | --- | --- |
 | Type or paste moves or a PGN | Yes | Yes |
+| Load a chess.com game link | No | Yes |
 | Engine grading, best moves, explanations | Yes | Yes |
 | Rating guess, breakdown, study plan | Yes | Yes |
 | Read a chess.com screenshot | Yes | No |
 | Coach's read | Yes | No |
 | Explain with Claude | Yes | No |
 
-Outside Claude, the import bar switches to moves and PGN: the screenshot button is hidden, and the bar explains how to copy the PGN from chess.com.
+Outside Claude, the import bar leads with game links: the screenshot button is hidden, and you can still paste moves or a PGN. Inside Claude it's the other way round: pasting a game link explains that links need the web version.
 
 ---
 
@@ -332,6 +362,7 @@ Outside Claude, the import bar switches to moves and PGN: the screenshot button 
 - The rating guess comes from a single game and depends on the engine's time per position. Expect it to move by around 100 points between runs.
 - Grades near the boundaries (for example Good versus Inaccuracy) can change between runs for the same reason.
 - The explanations are rule-based summaries of the engine lines. They name concrete things such as forks, hanging pieces, lost material and missed wins, but they don't name every positional idea. Use **Explain with Claude** or the Lichess link to dig deeper.
+- Game links need the username of one of the two players, and only finished games appear in chess.com's archive. A long history can take a few seconds to search, as the page reads one month at a time.
 - Screenshot reading works best on a clean crop of the chess.com move list. Unusual layouts may need a manual fix in the move box.
 - The engine runs on a single thread, so speed depends on your device. It is slower on older phones and in Safari.
 
@@ -343,6 +374,7 @@ Outside Claude, the import bar switches to moves and PGN: the screenshot button 
 - **chess.js** by Jeff Hlywa, BSD 2-Clause, loaded from cdnjs.
 - **Chess pieces:** the cburnett set by Colin M.L. Burnett, CC BY-SA 3.0, embedded in `index.html`.
 - **Fonts:** Geist and Geist Mono, SIL Open Font License.
+- Game links use chess.com's public Published-Data API.
 - Puzzle and analysis links go to [Lichess](https://lichess.org).
 
 Not affiliated with chess.com, Lichess or the Stockfish project.
