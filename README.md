@@ -17,6 +17,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 - [Your games](#your-games)
 - [Player report](#player-report)
 - [Opening tree](#opening-tree)
+- [Recurring mistakes](#recurring-mistakes)
 - [Reviewing the game](#reviewing-the-game)
 - [Your rating guess](#your-rating-guess)
 - [Move quality and time](#move-quality-and-time)
@@ -43,6 +44,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 | Player report | Patterns across all your recent games: rating over time, results, how games end, openings, opponents, tilt, clock habits and accuracy |
 | Opening tree | Step through the moves you actually play, with your score after each one and the games behind it |
 | Top players | See what chess.com's top players play from any position in your tree |
+| Recurring mistakes | Stockfish checks your last 10 to 30 games and ranks the kinds of mistakes you keep making |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -203,6 +205,24 @@ At each position it lists their next moves, with the number of games, a won, dra
 Rapid is used rather than blitz or bullet because the top blitz and bullet players can play thousands of games a month, which would mean downloading tens of megabytes.
 
 ![Top rapid players' replies to 1.e4 c5, with example games](docs/screenshots/player-top.png)
+
+---
+
+## Recurring mistakes
+
+The **Mistakes** tab runs Stockfish over your most recent 10, 20 or 30 games (for the chosen time control) and adds up what goes wrong. Press **Scan my games**. The check runs in your browser at a quick depth of 10, so it takes about 10 to 20 seconds a game, with progress shown as it goes. Results fill in as each game finishes.
+
+You get:
+
+- **Summary tiles:** games checked, average accuracy, and blunders, mistakes and inaccuracies per game.
+- **What keeps costing you:** up to five priorities, ranked the same way as the single-game study plan (blunders count 3, mistakes 2, inaccuracies 1). Examples are hanging pieces, forks, missed tactics, not converting a winning position, endgame errors, fast moves that were mistakes, early queen moves, late castling and undeveloped pieces. Each card says how many games it showed up in, how to practise, and links to a matching Lichess puzzle theme. Up to three example moves open the full review at that exact move.
+- **Accuracy by phase:** your average move accuracy in the opening, middlegame and endgame.
+
+The engine is shared with the game review, so opening a game pauses the scan. Come back and press **Resume the scan** to carry on: finished games are kept for the visit. Grades at depth 10 are a little rougher than a full review at the Standard setting.
+
+![Recurring mistakes after checking 10 games: summary tiles, ranked priorities with example moves, and accuracy by phase](docs/screenshots/player-mistakes.png)
+
+> The sample games in these screenshots are random moves after the opening, which is why the mistake counts are so high.
 
 ---
 
@@ -429,7 +449,7 @@ Your game data stays in your browser, with two exceptions. A game link sends you
 | --- | --- | --- |
 | Type or paste moves or a PGN | Yes | Yes |
 | Load a chess.com game link | No | Yes |
-| Player view (games, profile and report) | No | Yes |
+| Player view (games, profile, report, openings, mistakes) | No | Yes |
 | Engine grading, best moves, explanations | Yes | Yes |
 | Rating guess, breakdown, study plan | Yes | Yes |
 | Read a chess.com screenshot | Yes | No |
