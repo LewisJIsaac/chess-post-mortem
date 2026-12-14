@@ -1,8 +1,11 @@
 # Chess post-mortem
 
-**Debrief** is a chess game review tool in a single HTML page. Give it a game and it replays the moves on a board, grades every move with Stockfish, explains what went wrong, shows the best move, guesses your rating and builds a study plan.
+**Debrief** reviews your chess.com games, all in a single HTML page. It has two views:
 
-The page opens empty. Nothing is graded, and the engine isn't even downloaded, until you submit a game.
+- **Game review.** Give it one game, as a chess.com link, a screenshot or the moves. It replays the moves on a board, grades every move with Stockfish, explains what went wrong, shows the best move, guesses your rating and builds a study plan.
+- **Player view.** Give it a chess.com username. It lists your recent games, reports the patterns across them and builds a tree of the openings you play, showing what top players do in each position. It also finds the mistakes you keep making and compares you with any opponent.
+
+The page opens empty. Nothing is fetched or graded, and the engine isn't downloaded, until you ask.
 
 **Live page:** https://lewisjisaac.github.io/chess-post-mortem/
 
@@ -13,40 +16,41 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 ## Contents
 
 - [Features at a glance](#features-at-a-glance)
-- [Getting a game in](#getting-a-game-in)
-- [Your games](#your-games)
-- [Player report](#player-report)
-- [Opening tree](#opening-tree)
-- [Recurring mistakes](#recurring-mistakes)
-- [Head to head](#head-to-head)
-- [Reviewing the game](#reviewing-the-game)
-- [Your rating guess](#your-rating-guess)
-- [Move quality and time](#move-quality-and-time)
-- [What to study next](#what-to-study-next)
-- [Coach's read](#coachs-read)
-- [Phone and dark mode](#phone-and-dark-mode)
-- [Controls](#controls)
-- [How the grading works](#how-the-grading-works)
-- [How the rating guess works](#how-the-rating-guess-works)
-- [How the study plan is built](#how-the-study-plan-is-built)
-- [Running it yourself](#running-it-yourself)
-- [Where Claude features work](#where-claude-features-work)
-- [Limitations](#limitations)
-- [Credits and licences](#credits-and-licences)
+- **Game review**
+  - [Getting a game in](#getting-a-game-in)
+  - [Reviewing the game](#reviewing-the-game)
+  - [Your rating guess](#your-rating-guess)
+  - [Move quality and time](#move-quality-and-time)
+  - [What to study next](#what-to-study-next)
+  - [Coach's read](#coachs-read)
+- **Player view**
+  - [Your games](#your-games)
+  - [Player report](#player-report)
+  - [Opening tree](#opening-tree)
+  - [Recurring mistakes](#recurring-mistakes)
+  - [Head to head](#head-to-head)
+- **Using it**
+  - [Phone and dark mode](#phone-and-dark-mode)
+  - [Controls](#controls)
+- **How it works**
+  - [How the grading works](#how-the-grading-works)
+  - [How the rating guess works](#how-the-rating-guess-works)
+  - [How the study plan is built](#how-the-study-plan-is-built)
+  - [Running it yourself](#running-it-yourself)
+  - [Where each feature works](#where-each-feature-works)
+  - [Privacy](#privacy)
+  - [Limitations](#limitations)
+  - [Credits and licences](#credits-and-licences)
 
 ---
 
 ## Features at a glance
 
+**Game review**
+
 | Feature | What you get |
 | --- | --- |
 | Import | Paste a chess.com game link or a move-list screenshot, or type or paste moves or a PGN |
-| Your games | Enter a chess.com username to see a profile card and your recent games, then pick one to review |
-| Player report | Patterns across all your recent games: rating over time, results, how games end, openings, opponents, tilt, clock habits and accuracy |
-| Opening tree | Step through the moves you actually play, with your score after each one and the games behind it |
-| Top players | See what chess.com's top players play from any position in your tree |
-| Recurring mistakes | Stockfish checks your last 10 to 30 games and ranks the kinds of mistakes you keep making |
-| Head to head | Your record against any player, ratings side by side, and the openings you both play |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -55,6 +59,17 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 | Breakdown | Move-quality counts for both sides, the opening and where theory ended, and time per move |
 | Study plan | Openings to learn and skills to train, each linked to moves in your game and to free puzzles |
 | Coach | A short written report and per-move explanations from Claude (on claude.ai only) |
+
+**Player view** (web version only)
+
+| Feature | What you get |
+| --- | --- |
+| Your games | Enter a chess.com username to see a profile card and your recent games, then pick one to review |
+| Player report | Patterns across all your recent games: rating over time, results, how games end, openings, opponents, tilt, clock habits and accuracy |
+| Opening tree | Step through the moves you actually play, with your score after each one and the games behind it |
+| Top players | See what chess.com's top players play from any position in your tree |
+| Recurring mistakes | Stockfish checks your last 10 to 30 games and ranks the kinds of mistakes you keep making |
+| Head to head | Your record against any player, ratings side by side, and the openings you both play |
 
 ---
 
@@ -108,7 +123,7 @@ Once the moves are in, Stockfish grades the game in your browser, with live prog
 
 ![Progress bar while the engine grades each position](docs/screenshots/analysing.png)
 
-> Screenshot reading needs Claude, so it only works when the page is opened as a Claude artifact on claude.ai. See [Where Claude features work](#where-claude-features-work).
+> Screenshot reading needs Claude, so it only works when the page is opened as a Claude artifact on claude.ai. See [Where each feature works](#where-each-feature-works).
 
 ### From moves or a PGN
 
@@ -131,6 +146,108 @@ The **Engine** menu sets how hard Stockfish searches each position:
 | Deep | 22 | 8 seconds | A few minutes |
 
 Changing the setting re-grades the current game.
+
+---
+
+## Reviewing the game
+
+![The review screen](docs/screenshots/review.png)
+
+**Board.** The last move is highlighted, and the moved piece carries a badge with its grade. When a move isn't the engine's choice, a **blue arrow** shows the best move. When it's an inaccuracy, mistake or blunder, a **red arrow** shows the opponent's strongest reply. The bar on the left is the engine's evaluation, and the player strips show accuracy and any material lead.
+
+**Move card.** Each move shows:
+
+- its grade and whose move it was
+- the evaluation before and after, from White's side
+- a plain-English explanation, such as *"After 17...Nxc2, your opponent wins your rook on a1, and you only get a knight back. Better was 17.Nxd2."*
+- the engine's best line as buttons you can step through
+- a link that opens the position in the Lichess analysis board
+
+The explanations come from the engine lines. The page checks for:
+
+- forced mates allowed or missed
+- forks
+- pieces left hanging
+- material lost a few moves later
+- material wins that you missed
+- winning positions that slipped
+- missed chances to punish an opponent's error
+
+**Move list.** Moves use piece icons like chess.com. Grades show as coloured dots, or as `?!`, `?` and `??` for errors. Move times are drawn as small bars when they're available.
+
+**Evaluation graph.** The strip under the move list charts the evaluation over the whole game. Inaccuracies, mistakes and blunders are marked as dots, and you can click anywhere on the graph to jump to that move.
+
+### Engine lines
+
+Click any move in the best line to play it out on the board. The banner shows where you are, and **Back to game** (or Escape) returns you to the game.
+
+![Stepping through the engine's best line instead of 17.Bxd2](docs/screenshots/engine-line.png)
+
+### Game summary
+
+At the start position, the card lists your costliest moves as shortcuts:
+
+![Game summary card with key moments](docs/screenshots/summary.png)
+
+---
+
+## Your rating guess
+
+![Rating guess, accuracy for both players and accuracy by phase](docs/screenshots/rating.png)
+
+Use **I played White / I played Black** to say which side you were. The board flips so your side is at the bottom, and the rating guess, study plan and explanations all switch to your point of view.
+
+The panel shows:
+
+- an estimated rating, with a likely range
+- what it's based on: your accuracy, average centipawn loss, and how many blunders and mistakes you made
+- accuracy and a standalone rating estimate for both players
+- your accuracy in the opening, middlegame and endgame
+- the real chess.com ratings, when the link, PGN or screenshot includes them
+
+---
+
+## Move quality and time
+
+![Move-quality counts for both players, the opening card and time per move](docs/screenshots/breakdown.png)
+
+**Move quality** counts every grade for both players side by side.
+
+**The opening card** names the opening (158 named lines from the main openings) and its ECO code. It says who left known theory, and on which move. It also gives a short note on the opening's key ideas and traps, with a link to explore the position on Lichess.
+
+**Time per move** charts your thinking time per move, coloured by grade, when move times are known (from a game link, a chess.com PGN, or a screenshot that shows them). It points out your longest think and any errors made in under 3 seconds. Without times, this section lists the moves where the game turned instead.
+
+---
+
+## What to study next
+
+![Openings to study and skills to train, with evidence from the game](docs/screenshots/study.png)
+
+**Openings to study**
+
+- the opening you played, with its main ideas and where theory ended
+- two openings to add to your repertoire, chosen from your side and first moves (for example the Italian Game and the Alapin Sicilian if you play 1.e4 as White)
+
+**Skills to train.** Up to five priorities, ranked by how much each cost you in this game. Each card has:
+
+- the reason, in plain language
+- how to practise
+- buttons for the moves from your game that point to it
+- a link to a matching free Lichess puzzle theme or practice section, where there is one
+
+---
+
+## Coach's read
+
+On claude.ai, Claude writes a short report from the engine review:
+
+- a one-line verdict on the game
+- the story of the game
+- two to four key moments (click one to jump to that move)
+- study items tied to the game
+- advice on the opening
+
+It is told to use only the lines in the engine data. It runs on its own after a screenshot import, or press **Write my coach report**. Each move card also has an **Explain with Claude** button for a fuller explanation of that move.
 
 ---
 
@@ -245,113 +362,15 @@ The time control filter applies to all of it.
 
 ---
 
-## Reviewing the game
-
-![The review screen](docs/screenshots/review.png)
-
-**Board.** The last move is highlighted, and the moved piece carries a badge with its grade. When a move isn't the engine's choice, a **blue arrow** shows the best move. When it's an inaccuracy, mistake or blunder, a **red arrow** shows the opponent's strongest reply. The bar on the left is the engine's evaluation, and the player strips show accuracy and any material lead.
-
-**Move card.** Each move shows:
-
-- its grade and whose move it was
-- the evaluation before and after, from White's side
-- a plain-English explanation, such as *"After 17...Nxc2, your opponent wins your rook on a1, and you only get a knight back. Better was 17.Nxd2."*
-- the engine's best line as buttons you can step through
-- a link that opens the position in the Lichess analysis board
-
-The explanations come from the engine lines. The page checks for:
-
-- forced mates allowed or missed
-- forks
-- pieces left hanging
-- material lost a few moves later
-- material wins that you missed
-- winning positions that slipped
-- missed chances to punish an opponent's error
-
-**Move list.** Moves use piece icons like chess.com. Grades show as coloured dots, or as `?!`, `?` and `??` for errors. Move times are drawn as small bars when they're available.
-
-**Evaluation graph.** The strip under the move list charts the evaluation over the whole game. Inaccuracies, mistakes and blunders are marked as dots, and you can click anywhere on the graph to jump to that move.
-
-### Engine lines
-
-Click any move in the best line to play it out on the board. The banner shows where you are, and **Back to game** (or Escape) returns you to the game.
-
-![Stepping through the engine's best line instead of 17.Bxd2](docs/screenshots/engine-line.png)
-
-### Game summary
-
-At the start position, the card lists your costliest moves as shortcuts:
-
-![Game summary card with key moments](docs/screenshots/summary.png)
-
----
-
-## Your rating guess
-
-![Rating guess, accuracy for both players and accuracy by phase](docs/screenshots/rating.png)
-
-Use **I played White / I played Black** to say which side you were. The board flips so your side is at the bottom, and the rating guess, study plan and explanations all switch to your point of view.
-
-The panel shows:
-
-- an estimated rating, with a likely range
-- what it's based on: your accuracy, average centipawn loss, and how many blunders and mistakes you made
-- accuracy and a standalone rating estimate for both players
-- your accuracy in the opening, middlegame and endgame
-- the real chess.com ratings, when the link, PGN or screenshot includes them
-
----
-
-## Move quality and time
-
-![Move-quality counts for both players, the opening card and time per move](docs/screenshots/breakdown.png)
-
-**Move quality** counts every grade for both players side by side.
-
-**The opening card** names the opening (158 named lines from the main openings) and its ECO code. It says who left known theory, and on which move. It also gives a short note on the opening's key ideas and traps, with a link to explore the position on Lichess.
-
-**Time per move** charts your thinking time per move, coloured by grade, when move times are known (from a game link, a chess.com PGN, or a screenshot that shows them). It points out your longest think and any errors made in under 3 seconds. Without times, this section lists the moves where the game turned instead.
-
----
-
-## What to study next
-
-![Openings to study and skills to train, with evidence from the game](docs/screenshots/study.png)
-
-**Openings to study**
-
-- the opening you played, with its main ideas and where theory ended
-- two openings to add to your repertoire, chosen from your side and first moves (for example the Italian Game and the Alapin Sicilian if you play 1.e4 as White)
-
-**Skills to train.** Up to five priorities, ranked by how much each cost you in this game. Each card has:
-
-- the reason, in plain language
-- how to practise
-- buttons for the moves from your game that point to it
-- a link to a matching free Lichess puzzle theme or practice section, where there is one
-
----
-
-## Coach's read
-
-On claude.ai, Claude writes a short report from the engine review:
-
-- a one-line verdict on the game
-- the story of the game
-- two to four key moments (click one to jump to that move)
-- study items tied to the game
-- advice on the opening
-
-It is told to use only the lines in the engine data. It runs on its own after a screenshot import, or press **Write my coach report**. Each move card also has an **Explain with Claude** button for a fuller explanation of that move.
-
----
-
 ## Phone and dark mode
 
 The layout works down to phone width, and the page follows your system's light or dark setting. On a phone, swipe across the board or tap its right or left half to step through the moves.
 
 ![The review on a phone, in light and dark mode](docs/screenshots/mobile.png)
+
+The Player view works on a phone too. The tabs scroll sideways, bar labels sit above their bars, and the rating tiles drop to three across.
+
+![The player report on a phone, in light and dark mode](docs/screenshots/player-mobile.png)
 
 ---
 
@@ -454,28 +473,40 @@ Serve it over HTTP rather than opening the file directly: browsers block Web Wor
 | Engine | Stockfish 18, the single-file JavaScript build of [stockfish.js](https://github.com/nmrugg/stockfish.js) (`stockfish@18.0.8`), loaded from unpkg into a Web Worker. About 10 MB on first load, then cached by the browser |
 | Chess rules | [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 from cdnjs, for move legality, notation and positions |
 | Pieces | The cburnett set, embedded as data URIs |
-| Fonts | Geist and Geist Mono from Google Fonts |
+| Fonts | Fraunces (headings), Geist and Geist Mono from Google Fonts |
+| Charts | Drawn by the page in SVG and HTML, no chart library. Colours were checked for colour-blind safety in light and dark mode |
 | Storage | Games are not saved: every visit starts empty. Only the engine setting (`debrief.depth`) and your chess.com username (`debrief.user`) are remembered, in the browser's local storage |
-| Game links | chess.com's [Published-Data API](https://www.chess.com/news/view/published-data-api) (`api.chess.com`), called from your browser. If chess.com doesn't allow a normal request from the page, it falls back to the API's documented JSONP mode (`?callback=`) |
-
-Your game data stays in your browser, with two exceptions. A game link sends your username to chess.com's public API to read your game archive. On claude.ai, the screenshot and the engine review are sent to Claude.
+| chess.com data | chess.com's [Published-Data API](https://www.chess.com/news/view/published-data-api) (`api.chess.com`), called from your browser for game links and the Player view. Requests are made one at a time and retried up to three times. If chess.com doesn't allow a normal request from the page, it falls back to the API's documented JSONP mode (`?callback=`) |
 
 ---
 
-## Where Claude features work
+## Where each feature works
+
+The page runs in two places: on GitHub Pages (or your own computer), and as a Claude artifact on claude.ai. Pages on claude.ai can't contact other websites, so anything that reads from chess.com needs the web version. Anything that asks Claude needs claude.ai.
 
 | Feature | claude.ai artifact | GitHub Pages or local |
 | --- | --- | --- |
 | Type or paste moves or a PGN | Yes | Yes |
-| Load a chess.com game link | No | Yes |
-| Player view (games, profile, report, openings, mistakes, head to head) | No | Yes |
 | Engine grading, best moves, explanations | Yes | Yes |
 | Rating guess, breakdown, study plan | Yes | Yes |
+| Load a chess.com game link | No | Yes |
+| Player view: games list and profile card | No | Yes |
+| Player view: report and opening tree | No | Yes |
+| Player view: top players, recurring mistakes and head to head | No | Yes |
 | Read a chess.com screenshot | Yes | No |
 | Coach's read | Yes | No |
 | Explain with Claude | Yes | No |
 
-Outside Claude, the import bar leads with game links: the screenshot button is hidden, and you can still paste moves or a PGN. Inside Claude it's the other way round: pasting a game link explains that links need the web version.
+On the web version, the import bar leads with game links, the screenshot button is hidden, and the **Game / Player** switch appears in the header. On claude.ai it's the other way round. Screenshots lead, the switch is hidden, and pasting a game link explains that links need the web version.
+
+---
+
+## Privacy
+
+- **Nothing is saved.** Games, reviews and Player view data stay in the open tab and are gone when you reload or close it. Local storage keeps only the engine setting (`debrief.depth`) and the last chess.com username you used (`debrief.user`).
+- **chess.com.** Game links and the Player view send the usernames you enter (yours, and anyone you compare with) to chess.com's public API at `api.chess.com`. They read public data from it: game archives, profiles, stats and, if you ask for top players, the leaderboard. Nothing is sent to chess.com otherwise, and you never sign in.
+- **Claude.** On claude.ai, a screenshot you paste and the engine review are sent to Claude, to read the moves and write the coach's report.
+- **Everything else runs in your browser.** Stockfish grades positions locally. The page loads its scripts from unpkg and cdnjs, and its fonts from Google Fonts.
 
 ---
 
@@ -486,6 +517,10 @@ Outside Claude, the import bar leads with game links: the screenshot button is h
 - Grades near the boundaries (for example Good versus Inaccuracy) can change between runs for the same reason.
 - The explanations are rule-based summaries of the engine lines. They name concrete things such as forks, hanging pieces, lost material and missed wins, but they don't name every positional idea. Use **Explain with Claude** or the Lichess link to dig deeper.
 - Game links need the username of one of the two players, and only finished games appear in chess.com's archive. A long history can take a few seconds to search, as the page reads one month at a time. chess.com sometimes turns away requests from web pages for a while. The page tries each request up to three times, a few seconds apart. If chess.com still says no, the page opens the moves box so you can paste the PGN instead, or you can try the link again a little later.
+- The Player view reads chess.com month by month, so long periods for very active players take longer to load. The report needs at least 10 games, and each finding needs enough games behind it, so a short period may show fewer findings.
+- Opening names in the Player view come from chess.com, which uses US spelling (for example *Defense*). The game review uses its own opening list.
+- The recurring mistakes scan uses a quick engine depth (10), so its grades are a little rougher than a full review. It shares the engine with the game review and pauses while a review runs.
+- Top players come from chess.com's rapid (or daily) leaderboard. Only the top four players' recent games are read, to keep downloads small.
 - Screenshot reading works best on a clean crop of the chess.com move list. Unusual layouts may need a manual fix in the move box.
 - The engine runs on a single thread, so speed depends on your device. It is slower on older phones and in Safari.
 
@@ -496,8 +531,8 @@ Outside Claude, the import bar leads with game links: the screenshot button is h
 - **Stockfish** via [stockfish.js](https://github.com/nmrugg/stockfish.js) by Nathan Rugg and the Stockfish team, GPLv3. It is loaded at runtime from unpkg and not included in this repository.
 - **chess.js** by Jeff Hlywa, BSD 2-Clause, loaded from cdnjs.
 - **Chess pieces:** the cburnett set by Colin M.L. Burnett, CC BY-SA 3.0, embedded in `index.html`.
-- **Fonts:** Geist and Geist Mono, SIL Open Font License.
-- Game links use chess.com's public Published-Data API.
+- **Fonts:** Fraunces, Geist and Geist Mono, SIL Open Font License.
+- Game links and the Player view use chess.com's public Published-Data API.
 - Puzzle and analysis links go to [Lichess](https://lichess.org).
 
 Not affiliated with chess.com, Lichess or the Stockfish project.
