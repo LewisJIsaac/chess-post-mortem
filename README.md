@@ -16,6 +16,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 - [Getting a game in](#getting-a-game-in)
 - [Your games](#your-games)
 - [Player report](#player-report)
+- [Opening tree](#opening-tree)
 - [Reviewing the game](#reviewing-the-game)
 - [Your rating guess](#your-rating-guess)
 - [Move quality and time](#move-quality-and-time)
@@ -40,6 +41,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 | Import | Paste a chess.com game link or a move-list screenshot, or type or paste moves or a PGN |
 | Your games | Enter a chess.com username to see a profile card and your recent games, then pick one to review |
 | Player report | Patterns across all your recent games: rating over time, results, how games end, openings, opponents, tilt, clock habits and accuracy |
+| Opening tree | Step through the moves you actually play, with your score after each one and the games behind it |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -173,6 +175,23 @@ A finding only appears when there are enough games behind it (usually 6 to 10) a
 | Accuracy | chess.com's own accuracy, from games you reviewed there, overall, in wins and losses, and by month |
 
 ![The player report: key findings, rating chart and the cards below](docs/screenshots/player-report.png)
+
+---
+
+## Opening tree
+
+The **Openings** tab turns your loaded games into a tree of the moves you actually play. Choose **As White** or **As Black**, then click a move to go deeper.
+
+At each position you see:
+
+- the board, with the last move highlighted and the opening name where it's a known line
+- how many of your games reached it, and your score from there
+- every move played next, most common first, with the number of games, a won, drawn and lost bar, and your score. These are *Your moves here* on your turn and *Their replies* on your opponent's
+- the most recent games that went through it. Clicking one opens the review at that exact move
+
+Use the trail of moves at the top, or **Back**, to step back out. **Open in Lichess** opens the position on the Lichess analysis board. The tree follows each game for its first 12 moves and respects the time control filter.
+
+![The opening tree as Black after 1.e4 c5, with White's replies and your score after each](docs/screenshots/player-openings.png)
 
 ---
 
