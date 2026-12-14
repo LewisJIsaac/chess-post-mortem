@@ -15,6 +15,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 - [Features at a glance](#features-at-a-glance)
 - [Getting a game in](#getting-a-game-in)
 - [Your games](#your-games)
+- [Player report](#player-report)
 - [Reviewing the game](#reviewing-the-game)
 - [Your rating guess](#your-rating-guess)
 - [Move quality and time](#move-quality-and-time)
@@ -38,6 +39,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 | --- | --- |
 | Import | Paste a chess.com game link or a move-list screenshot, or type or paste moves or a PGN |
 | Your games | Enter a chess.com username to see a profile card and your recent games, then pick one to review |
+| Player report | Patterns across all your recent games: rating over time, results, how games end, openings, opponents, tilt, clock habits and accuracy |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -144,6 +146,33 @@ Filter by time control (bullet, blitz, rapid or daily) and press **Show more** f
 ![The Player view listing recent games with results, openings and how each one ended](docs/screenshots/player-games.png)
 
 > Screenshots of the Player view use sample data, not a real chess.com account. Like game links, the Player view only works on the web version, not on claude.ai.
+
+---
+
+## Player report
+
+The **Report** tab in the Player view looks across every loaded game, without running the engine, so it appears straight away. The time control filter applies here too.
+
+It opens with up to five **key findings**, the strongest patterns in your games, each marked as a strength or something to work on. From the sample data in the screenshot:
+
+- *Against lower-rated players you score 42%, below the 67% your ratings predict.*
+- *Your best opening is the Italian Game as White: you score 62% in 29 games.*
+- *36% of your bullet losses are on time.*
+
+A finding only appears when there are enough games behind it (usually 6 to 10) and the gap is large (usually 10 points or more). Below the findings:
+
+| Card | What it shows |
+| --- | --- |
+| Rating over time | Your rating after each game, one line per time control. Hover for the ratings on a date, or open the table view |
+| Results | Won, drawn and lost, overall, by colour and by time control, with your score (a win counts 1, a draw a half) |
+| How games end | How you win and how you lose (checkmate, resignation, time, abandonment), and how long your losses last |
+| Your openings | Your score in the openings you play most as White and as Black, named by chess.com |
+| Opponents | Your score against higher, similar and lower-rated players, against what the rating gap predicts, plus the players you meet most |
+| When you play best | Your score after a win, after a loss and after two losses, late at night against other times, and early against late in a session |
+| Clock | From chess.com's clock times: how often you get low on time, your score when you do, and how much clock your first 10 moves take |
+| Accuracy | chess.com's own accuracy, from games you reviewed there, overall, in wins and losses, and by month |
+
+![The player report: key findings, rating chart and the cards below](docs/screenshots/player-report.png)
 
 ---
 
@@ -370,7 +399,7 @@ Your game data stays in your browser, with two exceptions. A game link sends you
 | --- | --- | --- |
 | Type or paste moves or a PGN | Yes | Yes |
 | Load a chess.com game link | No | Yes |
-| Player view (your games list) | No | Yes |
+| Player view (games, profile and report) | No | Yes |
 | Engine grading, best moves, explanations | Yes | Yes |
 | Rating guess, breakdown, study plan | Yes | Yes |
 | Read a chess.com screenshot | Yes | No |
