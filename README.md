@@ -14,6 +14,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 
 - [Features at a glance](#features-at-a-glance)
 - [Getting a game in](#getting-a-game-in)
+- [Your games](#your-games)
 - [Reviewing the game](#reviewing-the-game)
 - [Your rating guess](#your-rating-guess)
 - [Move quality and time](#move-quality-and-time)
@@ -36,6 +37,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 | Feature | What you get |
 | --- | --- |
 | Import | Paste a chess.com game link or a move-list screenshot, or type or paste moves or a PGN |
+| Your games | Enter a chess.com username to list your recent games, then pick one to review |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -120,6 +122,26 @@ The **Engine** menu sets how hard Stockfish searches each position:
 | Deep | 22 | 8 seconds | A few minutes |
 
 Changing the setting re-grades the current game.
+
+---
+
+## Your games
+
+The **Player** view lists a chess.com player's finished games, so you can pick one to review without copying a link. Switch to it with **Game / Player** at the top, or press **Pick from your games** on the start screen.
+
+Enter a username, choose a period (this month, 3, 6 or 12 months) and press **Load games**. The page reads that player's monthly archives from chess.com, newest first, with progress as it goes. Each game shows:
+
+- the result, as W, L or D
+- the colour you played, your opponent and their rating
+- the opening, as chess.com names it
+- how it ended, for example *Won on time* or *Lost by resignation*
+- the time control and the date
+
+Filter by time control (bullet, blitz, rapid or daily) and press **Show more** for older games. Click a game to review it on the board, with names, ratings and move times filled in. Your side is marked as you. Chess960 and other variants are left out.
+
+![The Player view listing recent games with results, openings and how each one ended](docs/screenshots/player-games.png)
+
+> Screenshots of the Player view use sample data, not a real chess.com account. Like game links, the Player view only works on the web version, not on claude.ai.
 
 ---
 
@@ -346,6 +368,7 @@ Your game data stays in your browser, with two exceptions. A game link sends you
 | --- | --- | --- |
 | Type or paste moves or a PGN | Yes | Yes |
 | Load a chess.com game link | No | Yes |
+| Player view (your games list) | No | Yes |
 | Engine grading, best moves, explanations | Yes | Yes |
 | Rating guess, breakdown, study plan | Yes | Yes |
 | Read a chess.com screenshot | Yes | No |

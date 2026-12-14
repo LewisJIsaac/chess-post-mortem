@@ -248,12 +248,49 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .foot p{max-width:1240px;margin:0 auto 6px}
 .foot a{color:var(--cream)}
 @media(max-width:700px){.dz .ic{display:none}}
+/* view switch and player view */
+.vsw{display:none;background:rgba(255,241,218,.12);border-radius:999px;padding:3px;gap:2px}
+.web .vsw{display:inline-flex}
+.vsw a{text-decoration:none;min-height:38px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;font-weight:620;font-size:15px}
+.vsw a[aria-current=page]{background:var(--mustard);color:var(--brown)}
+#pfind,#player{display:none}
+.pv #pfind,.pv #player{display:block}
+.pv #drop,.pv #start,.pv #review,.pv #report,.pv #games,.pv #study,.pv #coach,.pv .top nav,.pv #newBtn{display:none!important}
+.fld{display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.fld input{min-height:44px;width:min(210px,100%);border-radius:999px;border:2px solid var(--ln);padding:0 16px;background:var(--bg);color:var(--ink);font-size:16px}
+#pfind .dz .tx{flex:1 1 200px}#pfind .dz .act{flex:0 1 auto;justify-content:flex-end}
+#player{padding-top:clamp(22px,3vw,40px)}
+.phd{margin-bottom:18px}
+.phd h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05}
+.phd .sub{color:var(--mu);margin:6px 0 0}
+.pempty{max-width:640px}
+.pempty h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05;margin-bottom:10px}
+.pempty p{color:var(--mu)}
+.ptools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.tabs{display:flex;gap:4px;background:var(--sf2);border-radius:999px;padding:4px;max-width:100%}
+.tabs button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;font-weight:620;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--pri);color:var(--prit)}
+.plist{display:grid;gap:8px}
+.gm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;border:0;border-radius:16px;background:var(--sf);cursor:pointer;box-shadow:inset 0 0 0 1px var(--ln)}
+.gm:hover{background:var(--pe)}
+.rs{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:750;color:#fff;flex:none}
+.rs.win{background:var(--k-best)}.rs.loss{background:var(--k-blunder)}.rs.draw{background:var(--k-good)}
+.gmain b{display:flex;align-items:center;gap:8px;font-weight:650}
+.gmain b i{font-style:normal;color:var(--mu);font-weight:500}
+.gmain .sw{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1.5px var(--ln)}
+.gmain .sw.w{background:#FFF8EC}.gmain .sw.b{background:#2B1209}
+.gmain>span,.gmeta span{display:block;font-size:14px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gmeta{text-align:right}
+.pmore{margin-top:14px}
+@media(max-width:600px){.gm{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}.gmeta{grid-column:2;text-align:left}.gmeta span{display:inline}.gmeta span+span::before{content:", "}}
+@media(max-width:700px){.vsw a{padding:0 11px}.web .brand{font-size:0;gap:0}.fld>span{display:none}.fld,.fld input{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <claude-header class="top">
   <a class="brand" href="#review" aria-label="Debrief home"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="15" fill="#F2A13A"/><circle cx="15" cy="15" r="11" fill="#E2582B"/><circle cx="15" cy="15" r="7" fill="#5A1E0E"/><circle cx="15" cy="15" r="3.5" fill="#FFF1DA"/></svg>Debrief</a>
+  <div class="vsw" role="group" aria-label="View"><a href="#review" data-v="game" aria-current="page">Game</a><a href="#player" data-v="player">Player</a></div>
   <nav class="scroll" aria-label="Sections"><a href="#review">Review</a><a href="#report">Rating</a><a href="#games">Breakdown</a><a href="#study">Study plan</a><a href="#coach">Coach</a></nav>
   <span class="grow"></span>
   <button class="btn w" id="newBtn" type="button">New game</button>
@@ -290,10 +327,37 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
         <label for="lnk">chess.com game link<input id="lnk" type="url" inputmode="url" placeholder="https://www.chess.com/game/live/..." autocomplete="off" spellcheck="false"></label>
         <label for="lnkUser">Your chess.com username<input id="lnkUser" type="text" placeholder="username" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
       </div>
-      <p class="hint">chess.com only shares finished games through each player's public archive, so the page finds the game there with your username. Your username is remembered in this browser.</p>
+      <p class="hint"><a class="lk" href="#player" id="lnkPick" hidden>Or pick from your recent games.</a> chess.com only shares finished games through each player's public archive, so the page finds the game there with your username. Your username is remembered in this browser.</p>
       <p class="err" id="lnkErr" hidden></p>
       <div class="row"><button class="btn w" type="submit">Find game</button><button class="btn o" type="button" id="lnkX">Cancel</button></div>
     </form>
+  </div>
+</section>
+
+<section class="band drop" id="pfind" aria-label="Find a player">
+  <div class="wrap">
+    <form class="dz" id="pForm">
+      <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
+      <div class="tx"><b>Your chess.com games</b><span>Load a player's finished games from chess.com.</span></div>
+      <div class="act">
+        <label class="fld"><span>Username</span><input id="pUser" type="text" placeholder="chess.com username" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label class="sel" for="pMonths"><span>Period</span><select id="pMonths"><option value="1">This month</option><option value="3" selected>3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></label>
+        <button class="btn w" type="submit">Load games</button>
+      </div>
+    </form>
+    <div class="status" id="pStatus" hidden><div class="st"><b id="pStT"></b><span id="pStX"></span><div class="prog" id="pProg"><i id="pProgI"></i></div></div><button class="btn o" id="pStop" type="button">Stop</button></div>
+    <p class="err" id="pErr" hidden></p>
+  </div>
+</section>
+
+<section class="band" id="player" aria-label="Player">
+  <div class="wrap">
+    <div id="pHead"></div>
+    <div class="ptools" id="pTools" hidden>
+      <div class="tabs scroll" role="tablist" aria-label="Player sections" id="pTabs"></div>
+      <label class="sel" for="pTc"><span>Time control</span><select id="pTc"><option value="all">All games</option><option value="bullet">Bullet</option><option value="blitz">Blitz</option><option value="rapid">Rapid</option><option value="daily">Daily</option></select></label>
+    </div>
+    <div id="pBody"></div>
   </div>
 </section>
 
@@ -309,7 +373,7 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
         <li><b>A rating guess</b> based on how accurately you played.</li>
         <li><b>A study plan</b> with openings and skills to work on next.</li>
       </ul>
-      <div class="row"><label class="btn p" for="file" id="startShot">Choose a screenshot</label><button class="btn p" type="button" data-act="link" id="startLink" hidden>Paste a game link</button><button class="btn" type="button" data-act="text" id="startText">Type or paste moves</button></div>
+      <div class="row"><label class="btn p" for="file" id="startShot">Choose a screenshot</label><a class="btn p" href="#player" id="startPick" hidden>Pick from your games</a><button class="btn" type="button" data-act="link" id="startLink" hidden>Paste a game link</button><button class="btn" type="button" data-act="text" id="startText">Type or paste moves</button></div>
     </div>
   </div>
 </section>
@@ -1016,21 +1080,23 @@ async function ccOnce(url){
  return jsonp(url)}
 /* chess.com turns requests away now and then, so a blocked request is tried up to three times, both ways each time. */
 const ccUp=()=>jsonp('https://api.chess.com/pub/country/GB',15000).then(()=>true,()=>false);
-async function ccGet(url,id,player){
+/* ctx: alive() says the caller still wants the answer, player marks a player archive (404 check), retry(n) reports a retry */
+async function ccGet(url,ctx){
  for(let n=1;;n++){
   try{return await ccOnce(url)}catch(e){
-   const c=e&&e.code;if((c!=='net'&&c!=='busy')||n>=3||id!==runId)throw e;
-   if(player&&c==='net'&&n>=2&&await ccUp())throw {code:'404'};
-   if(id!==runId)throw e;
-   status('read','Finding your game',`chess.com did not answer, so the page is trying again (${n} of 2).`,null);
+   const c=e&&e.code;if((c!=='net'&&c!=='busy')||n>=3||!ctx.alive())throw e;
+   if(ctx.player&&c==='net'&&n>=2&&await ccUp())throw {code:'404'};
+   if(!ctx.alive())throw e;
+   if(ctx.retry)ctx.retry(n);
    ccJsonp=false;await new Promise(r=>setTimeout(r,n===1?1500:4000))}}}
 async function findGame(L,user,id){
- const a=await ccGet(CC_API+encodeURIComponent(user.toLowerCase())+'/games/archives',id,true);if(id!==runId)return null;
+ const ctx={alive:()=>id===runId,player:true,retry:n=>status('read','Finding your game',`chess.com did not answer, so the page is trying again (${n} of 2).`,null)};
+ const a=await ccGet(CC_API+encodeURIComponent(user.toLowerCase())+'/games/archives',ctx);if(id!==runId)return null;ctx.player=false;
  const months=(Array.isArray(a&&a.archives)?a.archives:[]).filter(u=>/^https:\/\/api\.chess\.com\//.test(u)).reverse();
  for(let i=0;i<months.length;i++){
   const ym=months[i].match(/(\d{4})\/(\d{2})\/?$/),mo=ym?new Date(+ym[1],+ym[2]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'an earlier month';
   status('read','Finding your game',`Searching ${user}'s games from ${mo}.`,months.length>1?i/months.length:null);
-  const d=await ccGet(months[i],id);if(id!==runId)return null;
+  const d=await ccGet(months[i],ctx);if(id!==runId)return null;
   const gs=Array.isArray(d&&d.games)?d.games:[];
   const hit=gs.find(g=>idOf(g.url)===L.id&&(!L.type||String(g.url).includes('/'+L.type+'/')));if(hit)return hit;
   if(L.type!=='daily'){const ids=gs.filter(g=>/\/live\//.test(g.url||'')).map(g=>+idOf(g.url)).filter(Boolean);if(ids.length&&Math.max(...ids)<+L.id)break}}
@@ -1063,6 +1129,9 @@ async function importLink(L,user){
   status('error','chess.com would not share the game','chess.com turned the request away, or your network blocks it. Try again in a minute, or paste the PGN in the box below. '+PGN_HINT);openText('');return}
  if(id!==runId)return;
  if(!g){status('error','Game not found',`Game ${L.id} is not among ${user}'s finished games on chess.com.`);linkErr(`Check that the link is for one of ${user}'s games. A game that has only just finished can take a few minutes to appear.`);return}
+ ccLoadGame(g,user)}
+/* Review one game object from a chess.com archive */
+function ccLoadGame(g,user){
  const P=parsePGN(g.pgn);
  if((g.rules&&g.rules!=='chess')||P.odd){status('error','This is not a standard chess game',g.rules&&g.rules!=='chess'?`It was played as ${g.rules==='chess960'?'Chess960':g.rules}. Only standard chess games can be reviewed.`:'It started from a custom position. Only games from the normal starting position can be reviewed.');return}
  if(!P.sans.length){status('error','This game has no moves','There is nothing to review yet.');return}
@@ -1152,6 +1221,79 @@ $('#pgnBtn').onclick=async()=>{if(!G)return;const t=pgn(),b=$('#pgnBtn');try{awa
 $('#depth').onchange=e=>{const d=+e.target.value;depth=d;try{localStorage.setItem('debrief.depth',String(d))}catch(x){}
  if(G&&G.depth!==d){G.depth=d;G.evals=[];G.an=[];G.coach=null;REP=null;stopAll();renderAll(false);runAnalysis(false)}};
 
+/* ---------- player ---------- */
+const PL={user:'',games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
+const PTABS=[['games','Games']];
+const DRAWN=new Set(['agreed','repetition','stalemate','insufficient','50move','timevsinsufficient']);
+const HOW={checkmated:['by checkmate','by checkmate'],resigned:['by resignation','by resignation'],timeout:['on time','on time'],abandoned:['by abandonment','by abandonment'],
+ agreed:'by agreement',repetition:'by repetition',stalemate:'by stalemate',insufficient:'by insufficient material','50move':'by the 50-move rule',timevsinsufficient:'on time with insufficient material'};
+const cap=t=>t?t[0].toUpperCase()+t.slice(1):'';
+function openName(u){const m=String(u||'').match(/\/openings\/([^?#]+)/);if(!m)return '';const w=[];
+ for(const t of decodeURIComponent(m[1]).split('-')){if(/^\d/.test(t))break;w.push(t)}
+ return w.join(' ').replace(/\b(King|Queen|Petrov|Alekhine|Bird|Owen|Larsen|Bishop|Philidor|Nimzowitsch)s\b/g,"$1's")}
+function openFam(n){const m=n.match(/^.*?\b(Defense|Defence|Game|Opening|Gambit|Attack|System)\b/);return m?m[0]:n.split(' ').slice(0,2).join(' ')}
+function tcText(g){const m=String(g.time_control||'').match(/^(\d+)(?:\+(\d+))?$/),c=cap(g.time_class);if(!m)return c;const mins=Math.round(+m[1]/60*10)/10;return c+' '+(+m[2]?`${mins}+${m[2]}`:`${mins} min`)}
+function normG(g,u){const w=g.white||{},b=g.black||{},me=String(w.username||'').toLowerCase()===u?'w':String(b.username||'').toLowerCase()===u?'b':null;if(!me)return null;
+ const my=me==='w'?w:b,op=me==='w'?b:w,res=my.result==='win'?'win':DRAWN.has(my.result)?'draw':'loss',how=res==='win'?op.result:my.result,name=openName(g.eco);
+ const ac=g.accuracies&&typeof g.accuracies==='object'?g.accuracies:null;
+ return {g,me,res,how,name,fam:name?openFam(name):'',cls:String(g.time_class||''),end:+g.end_time||0,rated:!!g.rated,opp:String(op.username||'?'),myR:+my.rating||null,opR:+op.rating||null,user:String(my.username||''),
+  acc:ac?{me:+ac[me==='w'?'white':'black']||null,op:+ac[me==='w'?'black':'white']||null}:null}}
+function howText(x){const h=HOW[x.how];if(x.res==='draw')return 'Drawn '+(h||'');if(!h)return x.res==='win'?'Won':'Lost';return (x.res==='win'?'Won ':'Lost ')+h[x.res==='win'?0:1]}
+function pStatus(kind,title,text,frac){const el=$('#pStatus');if(kind==='hide'){el.hidden=true;return}el.hidden=false;el.dataset.k=kind;$('#pStT').textContent=title;$('#pStX').textContent=text||'';
+ const p=$('#pProg');p.hidden=kind==='error';p.classList.toggle('ind',frac==null);$('#pProgI').style.width=frac==null?'':Math.round(frac*100)+'%';$('#pStop').hidden=kind==='error'}
+const pFilter=()=>PL.games.filter(x=>PL.tc==='all'||x.cls===PL.tc);
+async function loadPlayer(user,months){
+ const id=++PL.run,alive=()=>id===PL.run;$('#pErr').hidden=true;
+ const ctx={alive,player:true,retry:n=>pStatus('read','Loading games',`chess.com did not answer, so the page is trying again (${n} of 2).`,null)};
+ const fail=e=>{if(!alive())return;const c=e&&e.code;
+  pStatus('error',c==='404'?'Player not found':c==='busy'?'chess.com is busy':'chess.com would not share the games',
+   c==='404'?`chess.com did not find a player called ${user}. Check the spelling. If it is right, try again in a minute.`:c==='busy'?'It asked the page to slow down. Wait a minute, then try again.':c==='http'?`It answered with error ${e.status}. Try again in a minute.`:'chess.com turned the request away, or your network blocks it. Try again in a minute.')};
+ pStatus('read','Loading games',`Asking chess.com for ${user}'s game archive.`,null);
+ let a;try{a=await ccGet(CC_API+encodeURIComponent(user.toLowerCase())+'/games/archives',ctx)}catch(e){fail(e);return}
+ if(!alive())return;ctx.player=false;
+ const now=new Date(),cut=now.getFullYear()*12+now.getMonth()-(months-1);
+ const list=(Array.isArray(a&&a.archives)?a.archives:[]).filter(u=>{const m=/^https:\/\/api\.chess\.com\/.*\/(\d{4})\/(\d{2})\/?$/.exec(u);return m&&+m[1]*12+(+m[2]-1)>=cut}).reverse();
+ const out=[],u=user.toLowerCase();let skipped=0,partial=false;
+ for(let i=0;i<list.length;i++){const ym=list[i].match(/(\d{4})\/(\d{2})\/?$/);
+  pStatus('read','Loading games',`Reading ${new Date(+ym[1],+ym[2]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}.`,i/list.length);
+  let d;try{d=await ccGet(list[i],ctx)}catch(e){if(!alive())return;if(!out.length){fail(e);return}partial=true;break}
+  if(!alive())return;
+  for(const g of (Array.isArray(d&&d.games)?d.games:[])){if(g.rules&&g.rules!=='chess'){skipped++;continue}const x=normG(g,u);if(x)out.push(x)}}
+ out.sort((p,q)=>q.end-p.end);
+ Object.assign(PL,{user:(out[0]&&out[0].user)||user,games:out,skipped,months,shown:25,partial});
+ try{localStorage.setItem('debrief.user',PL.user)}catch(e){}
+ pStatus('hide');renderPlayer()}
+function pHead(){if(!PL.games.length&&!PL.user)return '';const n=PL.games.length,f=PL.games[n-1],l=PL.games[0];
+ const span=n?`from ${new Date(f.end*1000).toLocaleDateString('en-GB',{month:'long',year:'numeric'})} to ${new Date(l.end*1000).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}`:'';
+ return `<div class="phd"><h2>${esc(PL.user)}</h2><p class="sub">${n} finished game${n===1?'':'s'} ${span}${PL.skipped?`, leaving out ${PL.skipped} variant game${PL.skipped===1?'':'s'}`:''}${PL.partial?'. chess.com stopped answering, so older months are missing':''}.</p></div>`}
+function pGames(){const gs=pFilter();if(!gs.length)return '<p class="note">No games for this time control in this period.</p>';
+ const yr=new Date().getFullYear(),dfmt=t=>{const d=new Date(t*1000);return d.toLocaleDateString('en-GB',d.getFullYear()===yr?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'})};
+ return `<div class="plist">${gs.slice(0,PL.shown).map(x=>`<button type="button" class="gm" data-gi="${PL.games.indexOf(x)}" aria-label="Review ${x.res} against ${esc(x.opp)}"><span class="rs ${x.res}" aria-hidden="true">${x.res==='win'?'W':x.res==='loss'?'L':'D'}</span>
+  <span class="gmain"><b><span class="sw ${x.me}" title="You played ${x.me==='w'?'White':'Black'}"></span>${esc(x.opp)} <i>${x.opR||''}</i></b><span>${esc(x.name||'Opening not named')}</span></span>
+  <span class="gmeta"><span>${esc(howText(x))}</span><span>${esc(tcText(x.g))}, ${esc(dfmt(x.end))}</span></span></button>`).join('')}</div>
+  ${gs.length>PL.shown?`<button class="btn o pmore" type="button" data-act="pmore">Show more (${gs.length-PL.shown} left)</button>`:''}`}
+const PVIEW={games:pGames};
+function renderPlayer(){
+ $('#pHead').innerHTML=pHead();const has=PL.games.length>0;$('#pTools').hidden=!has;
+ if(!has){$('#pBody').innerHTML=PL.user?'<p class="note">No finished standard games in this period. Try a longer period.</p>':`<div class="pempty"><h2>All your games in one place</h2><p>Enter your chess.com username above to list your recent finished games. Pick any game to review it move by move.</p></div>`;return}
+ const tabs=$('#pTabs');tabs.hidden=PTABS.length<2;tabs.innerHTML=PTABS.map(t=>`<button type="button" role="tab" data-tab="${t[0]}" aria-selected="${t[0]===PL.tab}">${t[1]}</button>`).join('');
+ $('#pBody').innerHTML=(PVIEW[PL.tab]||pGames)()}
+let WEB=false,curView='game';
+function route(){const v=WEB&&location.hash==='#player'?'player':'game';document.body.classList.toggle('pv',v==='player');
+ document.querySelectorAll('.vsw a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
+ if(v===curView)return;curView=v;window.scrollTo(0,0);
+ if(v==='player'){if(!$('#pUser').value)$('#pUser').value=savedUser();renderPlayer()}}
+addEventListener('hashchange',route);
+$('#pForm').onsubmit=e=>{e.preventDefault();const u=$('#pUser').value.trim().replace(/^@/,''),er=$('#pErr');
+ if(!/^[A-Za-z0-9_-]{2,30}$/.test(u)){er.hidden=false;er.textContent=u?'chess.com usernames only use letters, numbers, hyphens and underscores.':'Enter a chess.com username first.';$('#pUser').focus();return}
+ loadPlayer(u,+$('#pMonths').value||3)};
+$('#pStop').onclick=()=>{PL.run++;pStatus('hide')};
+$('#pTc').onchange=e=>{PL.tc=e.target.value;PL.shown=25;renderPlayer()};
+$('#pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;PL.tab=b.dataset.tab;renderPlayer()});
+$('#player').addEventListener('click',e=>{const t=e.target.closest('[data-gi],[data-act=pmore]');if(!t)return;
+ if(t.dataset.act==='pmore'){PL.shown+=25;renderPlayer();return}
+ const x=PL.games[+t.dataset.gi];if(!x)return;location.hash='review';ccLoadGame(x.g,PL.user)});
+
 /* ---------- boot ---------- */
 function startBoard(){const sb=$('#startBoard'),map=boardMap('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');let q='',pc='';
  for(let r=0;r<8;r++)for(let f=0;f<8;f++)q+=`<div class="sq${(f+7-r)%2===0?' d':''}"></div>`;
@@ -1166,7 +1308,8 @@ function start(data){
   else{$('#dzTitle').textContent='Paste a chess.com game link';$('#dzSub').textContent='Copy the link to a finished game on chess.com and press Cmd+V or Ctrl+V anywhere on this page. You can also paste the moves or a PGN. Screenshots only work when this page is opened in Claude.';
   $('#dz .ic').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
   $('#dzShot').hidden=true;$('#linkBtn').hidden=false;$('#linkBtn').className='btn w';
-  $('#startNote').textContent='Paste a link to a chess.com game, or its moves or PGN, and Stockfish grades every move in your browser. Screenshots only work when this page is opened in Claude. Nothing is graded until you add a game.';$('#startShot').hidden=true;$('#startLink').hidden=false}
+  $('#startNote').textContent='Paste a link to a chess.com game, or its moves or PGN, and Stockfish grades every move in your browser. Screenshots only work when this page is opened in Claude. Nothing is graded until you add a game.';$('#startShot').hidden=true;$('#startLink').hidden=false;$('#startPick').hidden=false;$('#lnkPick').hidden=false;
+  WEB=true;document.body.classList.add('web');route()}
   if(G&&!preview){card();renderCoach()}};
  const probe=()=>getSampler(90000).then(s=>{if(s){hasClaude=true;if(G&&!preview){card();renderCoach()}}else noClaude()});
  if(inClaude())probe();else setTimeout(()=>{inClaude()?probe():noClaude()},1500)}
