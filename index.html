@@ -16,6 +16,7 @@
 --brown:#3B1508;--cream:#FFF1DA;--orange:#E2582B;--mustard:#F2A13A;--edge:light-dark(#3B1508,#0E0603);
 --disp:Fraunces,"Cooper Black",Georgia,serif;
 --sl:#F7E3C0;--sd:#CB7A45;--hl:#FBE07A;--hd:#E5A93C;--gr:#2B1209;
+--s-blitz:light-dark(#f47230,#e76624);--s-rapid:light-dark(#00b894,#00a888);--s-bullet:light-dark(#f2a600,#d28e05);--s-daily:light-dark(#6a4ce2,#9887ef);--win:light-dark(#257de0,#338ced);--loss:light-dark(#ec4647,#eb6263);--drawc:light-dark(#D8CDBE,#5A4A40);
 --k-book:#A88A62;--k-best:#148A8A;--k-excellent:#3AA3C4;--k-good:#8F8877;--k-inaccuracy:#DDA600;--k-mistake:#F07B22;--k-blunder:#D3262B;--k-forced:#8F8877;--kbt:light-dark(#127878,#4CC9C9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -273,7 +274,7 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .gm{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;border:0;border-radius:16px;background:var(--sf);cursor:pointer;box-shadow:inset 0 0 0 1px var(--ln)}
 .gm:hover{background:var(--pe)}
 .rs{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:750;color:#fff;flex:none}
-.rs.win{background:var(--k-best)}.rs.loss{background:var(--k-blunder)}.rs.draw{background:var(--k-good)}
+.rs.win{background:var(--win)}.rs.loss{background:var(--loss)}.rs.draw{background:var(--drawc);color:var(--ink)}
 .gmain b{display:flex;align-items:center;gap:8px;font-weight:650}
 .gmain b i{font-style:normal;color:var(--mu);font-weight:500}
 .gmain .sw{width:14px;height:14px;border-radius:4px;flex:none;box-shadow:inset 0 0 0 1.5px var(--ln)}
@@ -281,6 +282,49 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .gmain>span,.gmeta span{display:block;font-size:14px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gmeta{text-align:right}
 .pmore{margin-top:14px}
+.finds{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.finds li{display:flex;gap:12px;align-items:flex-start;background:var(--sf);border-radius:16px;padding:12px 16px;box-shadow:inset 0 0 0 1px var(--ln);font-size:17px}
+.finds svg{width:22px;height:22px;flex:none;margin-top:2px}
+.finds .up{color:var(--win)}.finds .dn{color:var(--loss)}
+.rgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.rcard{background:var(--sf);border-radius:20px;padding:18px 20px;box-shadow:inset 0 0 0 1px var(--ln)}
+.rcard.wide{grid-column:1/-1}
+.rcard h3{font-size:20px;margin-bottom:4px}
+.rcard h4{font-size:15px;margin:14px 0 6px;color:var(--mu);font-weight:650}
+.rcard .sub{color:var(--mu);font-size:14px;margin:0 0 10px}
+.br{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 4.2em;align-items:center;gap:10px;min-height:30px;font-size:15px}
+.br .lb{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .lb small{color:var(--mu);font-size:13px}
+.br .tr{position:relative;height:12px;background:var(--sf2);border-radius:0 4px 4px 0}
+.br .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--cot);min-width:2px}
+.br .tr b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px}
+.br .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:650}
+.wdl{display:flex;gap:2px;height:14px}
+.wdl i{display:block;height:100%}
+.wdl i:first-child{border-radius:4px 0 0 4px}.wdl i:last-child{border-radius:0 4px 4px 0}
+.wdl .w{background:var(--win)}.wdl .d{background:var(--drawc)}.wdl .l{background:var(--loss)}
+.wdlr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;align-items:center;gap:10px;min-height:32px;font-size:15px}
+.wdlr .v{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mu);margin-top:8px}
+.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.opp{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--ln);font-size:15px}
+.opp:first-of-type{border-top:0}.opp .v{color:var(--mu);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:250px;overflow:visible;touch-action:pan-y}
+.chart .ax{stroke:var(--ln);stroke-width:1}
+.chart text{fill:var(--mu);font-size:12px;font-family:Geist,sans-serif}
+.chart .el{fill:var(--ink);font-weight:650;font-size:13px}
+.chart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.chart .xh{stroke:var(--mu);stroke-width:1}
+.chart .dot{stroke:var(--sf);stroke-width:2}
+.s-blitz{stroke:var(--s-blitz);fill:var(--s-blitz)}.s-rapid{stroke:var(--s-rapid);fill:var(--s-rapid)}.s-bullet{stroke:var(--s-bullet);fill:var(--s-bullet)}.s-daily{stroke:var(--s-daily);fill:var(--s-daily)}
+.chart .ln.s-blitz,.chart .ln.s-rapid,.chart .ln.s-bullet,.chart .ln.s-daily{fill:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.4;white-space:nowrap;z-index:2}
+.tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+.tbl{margin-top:8px;font-size:14px}.tbl summary{cursor:pointer;color:var(--cot);font-weight:620}
+.tbl table{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}.tbl th,.tbl td{padding:4px 12px 4px 0;text-align:left}
+.tbl th{color:var(--mu);font-weight:600}
+@media(max-width:600px){.chart svg{height:210px}.wdlr{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) auto}.br{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'lb v' 'tr tr';row-gap:2px;padding-bottom:6px}.br .lb{grid-area:lb;white-space:normal}.br .tr{grid-area:tr}.br .v{grid-area:v}}
 .pcard{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-bottom:16px}
 .pav{width:68px;height:68px;border-radius:50%;flex:none;overflow:hidden;background:var(--mustard);color:var(--brown);display:grid;place-items:center;font:800 30px var(--disp);box-shadow:0 0 0 3px var(--edge)}
 .pav{position:relative}.pav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -1233,7 +1277,7 @@ $('#depth').onchange=e=>{const d=+e.target.value;depth=d;try{localStorage.setIte
 
 /* ---------- player ---------- */
 const PL={user:'',prof:null,stats:null,games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
-const PTABS=[['games','Games']];
+const PTABS=[['games','Games'],['report','Report']];
 const DRAWN=new Set(['agreed','repetition','stalemate','insufficient','50move','timevsinsufficient']);
 const HOW={checkmated:['by checkmate','by checkmate'],resigned:['by resignation','by resignation'],timeout:['on time','on time'],abandoned:['by abandonment','by abandonment'],
  agreed:'by agreement',repetition:'by repetition',stalemate:'by stalemate',insufficient:'by insufficient material','50move':'by the 50-move rule',timevsinsufficient:'on time with insufficient material'};
@@ -1300,12 +1344,130 @@ function pGames(){const gs=pFilter();if(!gs.length)return '<p class="note">No ga
   <span class="gmain"><b><span class="sw ${x.me}" title="You played ${x.me==='w'?'White':'Black'}"></span>${esc(x.opp)} <i>${x.opR||''}</i></b><span>${esc(x.name||'Opening not named')}</span></span>
   <span class="gmeta"><span>${esc(howText(x))}</span><span>${esc(tcText(x.g))}, ${esc(dfmt(x.end))}</span></span></button>`).join('')}</div>
   ${gs.length>PL.shown?`<button class="btn o pmore" type="button" data-act="pmore">Show more (${gs.length-PL.shown} left)</button>`:''}`}
-const PVIEW={games:pGames};
+/* ---------- player report ---------- */
+const TCS=[['blitz','Blitz'],['rapid','Rapid'],['bullet','Bullet'],['daily','Daily']];
+const scoreOf=a=>a.length?(a.filter(x=>x.res==='win').length+a.filter(x=>x.res==='draw').length/2)/a.length:null;
+const pc=v=>v==null?'-':Math.round(v*100)+'%';
+const expOf=x=>x.myR&&x.opR?1/(1+10**((x.opR-x.myR)/400)):null;
+function pInfo(x){if(x.pl!=null)return x;const g=x.g,t=String(g.pgn||'');x.pl=parseText(t.replace(/^[\s\S]*?\n\n/,'')).sans.length;
+ const tc=String(g.time_control||'').match(/^(\d+)(?:\+(\d+))?$/);x.base=tc?+tc[1]:0;x.inc=tc?+(tc[2]||0):0;x.clk=null;
+ if(x.base>=30&&x.cls!=='daily'){const c=[...t.matchAll(/%clk\s+(\d+):(\d+):(\d+(?:\.\d+)?)/g)].map(m=>+m[1]*3600+ +m[2]*60+ +m[3]);const mine=c.filter((v,i)=>(i%2===0)===(x.me==='w'));if(mine.length>=3)x.clk=mine}
+ return x}
+function wdlBar(a){const n=a.length||1,w=a.filter(x=>x.res==='win').length,d=a.filter(x=>x.res==='draw').length,l=a.length-w-d;
+ return `<div class="wdl" role="img" aria-label="${w} won, ${d} drawn, ${l} lost">${w?`<i class="w" style="flex:${w}" title="Won ${w}"></i>`:''}${d?`<i class="d" style="flex:${d}" title="Drawn ${d}"></i>`:''}${l?`<i class="l" style="flex:${l}" title="Lost ${l}"></i>`:''}</div>`}
+const wdlRow=(lab,a)=>a.length?`<div class="wdlr"><span class="lb">${esc(lab)}</span>${wdlBar(a)}<span class="v">${pc(scoreOf(a))} of ${a.length}</span></div>`:'';
+function bar(lab,v,txt,exp,title){return `<div class="br"${title?` title="${esc(title)}"`:''}><span class="lb">${lab}</span><span class="tr"><i style="width:${Math.max(0,Math.min(1,v||0))*100}%"></i>${exp!=null?`<b style="left:calc(${Math.min(1,Math.max(0,exp))*100}% - 1px)" title="Expected ${pc(exp)}"></b>`:''}</span><span class="v">${txt}</span></div>`}
+const ARW={up:'<svg class="up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="Strength"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',dn:'<svg class="dn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-label="To work on"><path d="M12 5v14M5 12l7 7 7-7"/></svg>'};
+function pAnalyse(gs){
+ gs.forEach(pInfo);const asc=gs.slice().sort((a,b)=>a.end-b.end),all=scoreOf(gs),F=[];
+ const W=gs.filter(x=>x.me==='w'),B=gs.filter(x=>x.me==='b');
+ // openings by family and colour
+ const op={w:new Map(),b:new Map()};for(const x of gs){if(!x.fam)continue;const m=op[x.me];if(!m.has(x.fam))m.set(x.fam,[]);m.get(x.fam).push(x)}
+ const opl=c=>[...op[c]].map(([f,a])=>({f,a,s:scoreOf(a)})).sort((p,q)=>q.a.length-p.a.length);
+ // streaks and sessions
+ const after={win:[],loss:[],two:[]},sess={early:[],late:[]},tod={late:[],other:[]};let prev=[],pos=0,lastEnd=0;
+ for(const x of asc){if(prev[0]==='win')after.win.push(x);if(prev[0]==='loss')after.loss.push(x);if(prev[0]==='loss'&&prev[1]==='loss')after.two.push(x);prev.unshift(x.res);prev.length=2;
+  if(x.cls!=='daily'){pos=x.end-lastEnd>2700?1:pos+1;lastEnd=x.end;(pos<=3?sess.early:sess.late).push(x)}
+  const h=new Date(x.end*1000).getHours();(h>=22||h<5?tod.late:tod.other).push(x)}
+ const notTwo=asc.filter(x=>!after.two.includes(x));
+ // rating gaps
+ const gap={hi:[],eq:[],lo:[]};for(const x of gs){if(!x.myR||!x.opR)continue;const d=x.opR-x.myR;(d>=100?gap.hi:d<=-100?gap.lo:gap.eq).push(x)}
+ const expA=a=>{const e=a.map(expOf).filter(v=>v!=null);return e.length?e.reduce((p,q)=>p+q,0)/e.length:null};
+ // endings and length
+ const wins=gs.filter(x=>x.res==='win'),losses=gs.filter(x=>x.res==='loss');
+ const by=(a,k)=>{const m=new Map();for(const x of a){m.set(x.how,(m.get(x.how)||0)+1)}return [...m].sort((p,q)=>q[1]-p[1])};
+ const short=losses.filter(x=>Math.ceil(x.pl/2)<=20);
+ // clock
+ const timed=gs.filter(x=>x.clk);const trouble=timed.filter(x=>Math.min(...x.clk)<x.base*.1);
+ const pace=timed.filter(x=>x.clk.length>10).map(x=>Math.max(0,(x.base+x.inc*10-x.clk[9])/x.base));
+ // accuracy
+ const acc=gs.filter(x=>x.acc&&x.acc.me);
+ // findings
+ const add=(k,up,t)=>F.push({k,up,t});
+ if(W.length>=10&&B.length>=10){const d=scoreOf(W)-scoreOf(B);if(Math.abs(d)>=.12)add(Math.abs(d),d<0?false:true,`You score ${pc(scoreOf(W))} with White and ${pc(scoreOf(B))} with Black.`)}
+ for(const c of ['w','b'])for(const o of opl(c)){if(o.a.length<6)continue;const d=o.s-all,col=c==='w'?'White':'Black';
+  if(d<=-.12)add(-d,false,`Your weakest opening is the ${o.f} as ${col}: you score ${pc(o.s)} in ${o.a.length} games.`);
+  else if(d>=.12)add(d,true,`Your best opening is the ${o.f} as ${col}: you score ${pc(o.s)} in ${o.a.length} games.`)}
+ if(after.two.length>=8){const d=scoreOf(notTwo)-scoreOf(after.two);if(d>=.1)add(d,false,`After two losses in a row you score ${pc(scoreOf(after.two))}, against ${pc(scoreOf(notTwo))} the rest of the time. A break after two losses could save rating points.`)}
+ if(tod.late.length>=10&&tod.other.length>=10){const d=scoreOf(tod.other)-scoreOf(tod.late);if(d>=.1)add(d,false,`Late at night (10pm to 5am) you score ${pc(scoreOf(tod.late))}, against ${pc(scoreOf(tod.other))} at other times.`)}
+ if(sess.late.length>=10&&sess.early.length>=10){const d=scoreOf(sess.early)-scoreOf(sess.late);if(d>=.1)add(d,false,`From the fourth game of a session you score ${pc(scoreOf(sess.late))}, against ${pc(scoreOf(sess.early))} in the first three.`)}
+ for(const [k,l] of TCS){const ls=losses.filter(x=>x.cls===k);if(ls.length<10)continue;const t=ls.filter(x=>x.how==='timeout').length/ls.length;if(t>=.3)add(t-.15,false,`${pc(t)} of your ${l.toLowerCase()} losses are on time.`)}
+ if(gap.lo.length>=10){const e=expA(gap.lo),s=scoreOf(gap.lo);if(e-s>=.08)add(e-s,false,`Against lower-rated players you score ${pc(s)}, below the ${pc(e)} your ratings predict.`)}
+ if(gap.hi.length>=10){const e=expA(gap.hi),s=scoreOf(gap.hi);if(s-e>=.08)add(s-e,true,`Against higher-rated players you score ${pc(s)}, above the ${pc(e)} your ratings predict.`)}
+ if(timed.length>=10){const t=trouble.length/timed.length;if(t>=.3)add(t-.15,false,`You fell below a tenth of your clock in ${pc(t)} of your timed games, and scored ${pc(scoreOf(trouble))} in those.`)}
+ if(losses.length>=10){const t=short.length/losses.length;if(t>=.25)add(t-.1,false,`${pc(t)} of your losses were over within 20 moves.`)}
+ F.sort((p,q)=>q.k-p.k);
+ return {gs,all,W,B,opl,after,notTwo,sess,tod,gap,expA,wins,losses,by,short,timed,trouble,pace,acc,F:F.slice(0,5)}}
+const HOWW={checkmated:'Checkmate',resigned:'Resignation',timeout:'On time',abandoned:'Abandonment',agreed:'Agreed',repetition:'Repetition',stalemate:'Stalemate',insufficient:'Insufficient material','50move':'50-move rule',timevsinsufficient:'Time vs material'};
+function pReport(){const gs=pFilter();if(gs.length<10)return '<p class="note">The report needs at least 10 games. Choose a longer period or another time control.</p>';
+ const A=pAnalyse(gs);
+ const finds=A.F.length?`<ul class="finds">${A.F.map(f=>`<li>${f.up?ARW.up:ARW.dn}<span>${esc(f.t)}</span></li>`).join('')}</ul>`:'<p class="note" style="margin-bottom:18px">No strong patterns stand out in this period. A longer period gives the report more games to work with.</p>';
+ const howList=(a,tot)=>A.by(a).slice(0,4).map(([h,n])=>bar(esc(HOWW[h]||cap(h)),n/tot,pc(n/tot),null,`${n} of ${tot} games`)).join('');
+ const ops=c=>{const l=A.opl(c).filter(o=>o.a.length>=2).slice(0,5);return l.length?l.map(o=>bar(`${esc(o.f)} <small>${o.a.length}</small>`,o.s,pc(o.s),null,`${o.a.length} games, score ${pc(o.s)}`)).join(''):'<p class="note">Not enough games yet.</p>'};
+ const gapRow=(lab,a)=>a.length?bar(`${lab} <small>${a.length}</small>`,scoreOf(a),pc(scoreOf(a)),A.expA(a),`${a.length} games: score ${pc(scoreOf(a))}, expected ${pc(A.expA(a))}`):'';
+ const opps=(()=>{const m=new Map();for(const x of gs){const k=x.opp.toLowerCase();if(!m.has(k))m.set(k,{n:x.opp,a:[]});m.get(k).a.push(x)}
+  return [...m.values()].filter(o=>o.a.length>=2).sort((p,q)=>q.a.length-p.a.length).slice(0,5)})();
+ const rec=a=>{const w=a.filter(x=>x.res==='win').length,d=a.filter(x=>x.res==='draw').length;return `${w} won, ${d} drawn, ${a.length-w-d} lost`};
+ const accM=(()=>{const m=new Map();for(const x of A.acc){const d=new Date(x.end*1000),k=d.getFullYear()*12+d.getMonth();if(!m.has(k))m.set(k,{d,a:[]});m.get(k).a.push(x.acc.me)}
+  return [...m].sort((p,q)=>p[0]-q[0]).map(([k,v])=>({l:v.d.toLocaleDateString('en-GB',{month:'short',year:'numeric'}),v:v.a.reduce((p,q)=>p+q,0)/v.a.length,n:v.a.length}))})();
+ const avgA=(a,f)=>{const v=a.map(f).filter(Boolean);return v.length?v.reduce((p,q)=>p+q,0)/v.length:null};
+ const tcRows=PL.tc==='all'?TCS.map(([k,l])=>wdlRow(l,gs.filter(x=>x.cls===k))).join(''):'';
+ return `${finds}
+ <div class="rgrid">
+ <section class="rcard wide"><h3>Rating over time</h3><p class="sub">Your rating after each game${PL.tc==='all'?', by time control':''}.</p><div class="chart" id="rateChart"><svg id="rateSvg" role="img" aria-label="Rating over time"></svg></div>${rateTable(gs)}</section>
+ <section class="rcard"><h3>Results</h3><p class="sub">Score counts a win as 1 and a draw as a half.</p>${wdlRow('All games',gs)}${wdlRow('As White',A.W)}${wdlRow('As Black',A.B)}${tcRows}
+  <div class="key"><span><i style="background:var(--win)"></i>Won</span><span><i style="background:var(--drawc)"></i>Drawn</span><span><i style="background:var(--loss)"></i>Lost</span></div></section>
+ <section class="rcard"><h3>How games end</h3><h4>When you win</h4>${howList(A.wins,A.wins.length)||'<p class="note">No wins yet.</p>'}<h4>When you lose</h4>${howList(A.losses,A.losses.length)||'<p class="note">No losses.</p>'}
+  ${A.losses.length?`<h4>Length of your losses</h4>${bar('Up to 20 moves',A.short.length/A.losses.length,pc(A.short.length/A.losses.length))}${bar('21 to 40 moves',A.losses.filter(x=>x.pl>40&&x.pl<=80).length/A.losses.length,pc(A.losses.filter(x=>x.pl>40&&x.pl<=80).length/A.losses.length))}${bar('Over 40 moves',A.losses.filter(x=>x.pl>80).length/A.losses.length,pc(A.losses.filter(x=>x.pl>80).length/A.losses.length))}`:''}</section>
+ <section class="rcard"><h3>Your openings</h3><p class="sub">Your score in the openings you play most, named by chess.com.</p><h4>As White</h4>${ops('w')}<h4>As Black</h4>${ops('b')}</section>
+ <section class="rcard"><h3>Opponents</h3><p class="sub">Your score against stronger and weaker players. The dark mark is what the rating difference predicts.</p>
+  ${gapRow('100+ higher',A.gap.hi)}${gapRow('Within 100',A.gap.eq)}${gapRow('100+ lower',A.gap.lo)}
+  ${opps.length?`<h4>Most played</h4>${opps.map(o=>`<div class="opp"><span>${esc(o.n)}</span><span class="v">${rec(o.a)}</span></div>`).join('')}`:''}</section>
+ <section class="rcard"><h3>When you play best</h3><p class="sub">Your score in different situations.</p>
+  ${bar('After a win <small>'+A.after.win.length+'</small>',scoreOf(A.after.win),pc(scoreOf(A.after.win)))}${bar('After a loss <small>'+A.after.loss.length+'</small>',scoreOf(A.after.loss),pc(scoreOf(A.after.loss)))}${A.after.two.length?bar('After 2 losses <small>'+A.after.two.length+'</small>',scoreOf(A.after.two),pc(scoreOf(A.after.two))):''}
+  <h4>Time of day</h4>${bar('10pm to 5am <small>'+A.tod.late.length+'</small>',scoreOf(A.tod.late),pc(scoreOf(A.tod.late)))}${bar('Other times <small>'+A.tod.other.length+'</small>',scoreOf(A.tod.other),pc(scoreOf(A.tod.other)))}
+  ${A.sess.early.length&&A.sess.late.length?`<h4>In a session</h4>${bar('Games 1 to 3 <small>'+A.sess.early.length+'</small>',scoreOf(A.sess.early),pc(scoreOf(A.sess.early)))}${bar('Game 4 onward <small>'+A.sess.late.length+'</small>',scoreOf(A.sess.late),pc(scoreOf(A.sess.late)))}`:''}</section>
+ ${A.timed.length>=5?`<section class="rcard"><h3>Clock</h3><p class="sub">From chess.com's clock times in ${A.timed.length} timed games.</p>
+  ${bar('Low on time',A.trouble.length/A.timed.length,pc(A.trouble.length/A.timed.length),null,'Games where you fell below a tenth of your starting time')}
+  ${A.trouble.length?bar('Score when low',scoreOf(A.trouble),pc(scoreOf(A.trouble))):''}
+  ${A.pace.length?bar('First 10 moves',A.pace.reduce((p,q)=>p+q,0)/A.pace.length,pc(A.pace.reduce((p,q)=>p+q,0)/A.pace.length),null,'Average share of your clock used on your first 10 moves'):''}
+  <p class="note">Low on time means under a tenth of your starting clock. First 10 moves is the share of your clock they take.</p></section>`:''}
+ ${A.acc.length>=3?`<section class="rcard"><h3>Accuracy</h3><p class="sub">chess.com's accuracy from ${A.acc.length} games you reviewed there.</p>
+  ${bar('Average',avgA(A.acc,x=>x.acc.me)/100,Math.round(avgA(A.acc,x=>x.acc.me))+'%')}${bar('In wins',(avgA(A.acc.filter(x=>x.res==='win'),x=>x.acc.me)||0)/100,avgA(A.acc.filter(x=>x.res==='win'),x=>x.acc.me)?Math.round(avgA(A.acc.filter(x=>x.res==='win'),x=>x.acc.me))+'%':'-')}${bar('In losses',(avgA(A.acc.filter(x=>x.res==='loss'),x=>x.acc.me)||0)/100,avgA(A.acc.filter(x=>x.res==='loss'),x=>x.acc.me)?Math.round(avgA(A.acc.filter(x=>x.res==='loss'),x=>x.acc.me))+'%':'-')}
+  ${accM.length>1?`<h4>By month</h4>${accM.map(m=>bar(`${m.l} <small>${m.n}</small>`,m.v/100,Math.round(m.v)+'%')).join('')}`:''}</section>`:''}
+ </div>`}
+function rateSeries(gs){const S=[];for(const [k,l] of TCS){if(PL.tc!=='all'&&PL.tc!==k)continue;const pts=gs.filter(x=>x.cls===k&&x.myR).map(x=>[x.end,x.myR]).sort((p,q)=>p[0]-q[0]);if(pts.length>=2)S.push({k,l,pts})}return S}
+function rateTable(gs){const S=rateSeries(gs);if(!S.length)return '';const months=new Map();
+ for(const s of S)for(const [t,r] of s.pts){const d=new Date(t*1000),k=d.getFullYear()*12+d.getMonth();if(!months.has(k))months.set(k,{d,v:{}});months.get(k).v[s.k]=r}
+ const rows=[...months].sort((p,q)=>p[0]-q[0]);
+ return `<details class="tbl"><summary>Show as a table</summary><table><thead><tr><th>Month end</th>${S.map(s=>`<th>${s.l}</th>`).join('')}</tr></thead><tbody>${rows.map(([k,m])=>`<tr><td>${m.d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</td>${S.map(s=>`<td>${m.v[s.k]||'-'}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`}
+function drawRating(){const svg=$('#rateSvg');if(!svg)return;const S=rateSeries(pFilter());const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+ if(!S.length){svg.innerHTML=`<text x="0" y="20">Not enough rated games to draw.</text>`;return}
+ const L=44,R=Math.min(110,W*.26),T=10,Bm=24,t0=Math.min(...S.map(s=>s.pts[0][0])),t1=Math.max(...S.map(s=>s.pts[s.pts.length-1][0]))||t0+1;
+ let lo=Math.min(...S.flatMap(s=>s.pts.map(p=>p[1]))),hi=Math.max(...S.flatMap(s=>s.pts.map(p=>p[1])));const st=[25,50,100,200,250,500].find(v=>(hi-lo)/v<=5)||1000;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(hi===lo)hi=lo+st;
+ const X=t=>L+(t-t0)/((t1-t0)||1)*(W-L-R),Y=r=>T+(1-(r-lo)/(hi-lo))*(H-T-Bm);let h='';
+ for(let v=lo;v<=hi;v+=st)h+=`<line class="ax" x1="${L}" x2="${W-R+8}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ const d0=new Date(t0*1000);for(let d=new Date(d0.getFullYear(),d0.getMonth()+1,1);d.getTime()/1000<=t1;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const x=X(d.getTime()/1000);h+=`<text x="${x}" y="${H-6}" text-anchor="middle">${d.toLocaleDateString('en-GB',{month:'short'})}</text>`}
+ const ends=[];for(const s of S){h+=`<polyline class="ln s-${s.k}" points="${s.pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;const e=s.pts[s.pts.length-1];ends.push({s,x:X(e[0]),y:Y(e[1]),r:e[1]})}
+ ends.sort((p,q)=>p.y-q.y);ends.forEach((e,i)=>{e.ly=i?Math.max(e.y,ends[i-1].ly+16):e.y});const over=ends.length?ends[ends.length-1].ly-(H-Bm):0;if(over>0)ends.forEach(e=>e.ly-=over);
+ for(const e of ends){h+=`<circle class="dot s-${e.s.k}" cx="${e.x}" cy="${e.y}" r="4"/><text class="el" x="${W-R+14}" y="${e.ly+4}">${e.s.l} ${e.r}</text>`}
+ h+=`<line class="xh" id="rxh" y1="${T}" y2="${H-Bm}" visibility="hidden"/><rect id="rhit" x="${L}" y="0" width="${Math.max(0,W-L-R)}" height="${H}" fill="transparent"/>`;svg.innerHTML=h;
+ const box=$('#rateChart');let tip=box.querySelector('.tip');if(!tip){tip=document.createElement('div');tip.className='tip';tip.hidden=true;box.appendChild(tip)}
+ const hit=svg.querySelector('#rhit'),xh=svg.querySelector('#rxh');
+ hit.onpointermove=ev=>{const r=svg.getBoundingClientRect(),x=ev.clientX-r.left,t=t0+(x-L)/((W-L-R)||1)*(t1-t0);const rows=[];
+  for(const s of S){let p=null;for(const q of s.pts){if(q[0]<=t)p=q;else break}if(p)rows.push(`<div><i class="s-${s.k}" style="background:var(--s-${s.k})"></i>${s.l} ${p[1]}</div>`)}
+  if(!rows.length){tip.hidden=true;xh.setAttribute('visibility','hidden');return}
+  xh.setAttribute('x1',x);xh.setAttribute('x2',x);xh.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>${new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</b>${rows.join('')}`;tip.hidden=false;tip.style.left=x+'px';tip.style.top=T+'px';tip.style.transform=x>W/2?'translateX(calc(-100% - 12px))':'translateX(12px)'};
+ hit.onpointerleave=()=>{tip.hidden=true;xh.setAttribute('visibility','hidden')}}
+const rateRO=new ResizeObserver(()=>drawRating());
+const PAFTER={report:()=>{const s=$('#rateSvg');rateRO.disconnect();if(s){rateRO.observe(s);drawRating()}}};
+const PVIEW={games:pGames,report:pReport};
 function renderPlayer(){
  $('#pHead').innerHTML=pHead();const has=PL.games.length>0;$('#pTools').hidden=!has;
  if(!has){$('#pBody').innerHTML=PL.user?'<p class="note">No finished standard games in this period. Try a longer period.</p>':`<div class="pempty"><h2>All your games in one place</h2><p>Enter your chess.com username above to list your recent finished games. Pick any game to review it move by move.</p></div>`;return}
  const tabs=$('#pTabs');tabs.hidden=PTABS.length<2;tabs.innerHTML=PTABS.map(t=>`<button type="button" role="tab" data-tab="${t[0]}" aria-selected="${t[0]===PL.tab}">${t[1]}</button>`).join('');
- $('#pBody').innerHTML=(PVIEW[PL.tab]||pGames)()}
+ $('#pBody').innerHTML=(PVIEW[PL.tab]||pGames)();if(PAFTER[PL.tab])PAFTER[PL.tab]()}
 let WEB=false,curView='game';
 function route(){const v=WEB&&location.hash==='#player'?'player':'game';document.body.classList.toggle('pv',v==='player');
  document.querySelectorAll('.vsw a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
