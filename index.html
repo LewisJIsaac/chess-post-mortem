@@ -260,9 +260,8 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .fld input{min-height:44px;width:min(210px,100%);border-radius:999px;border:2px solid var(--ln);padding:0 16px;background:var(--bg);color:var(--ink);font-size:16px}
 #pfind .dz .tx{flex:1 1 200px}#pfind .dz .act{flex:0 1 auto;justify-content:flex-end}
 #player{padding-top:clamp(22px,3vw,40px)}
-.phd{margin-bottom:18px}
-.phd h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05}
-.phd .sub{color:var(--mu);margin:6px 0 0}
+.pid h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05}
+.pid .sub{color:var(--mu);margin:4px 0 0}
 .pempty{max-width:640px}
 .pempty h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05;margin-bottom:10px}
 .pempty p{color:var(--mu)}
@@ -282,6 +281,17 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .gmain>span,.gmeta span{display:block;font-size:14px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gmeta{text-align:right}
 .pmore{margin-top:14px}
+.pcard{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-bottom:16px}
+.pav{width:68px;height:68px;border-radius:50%;flex:none;overflow:hidden;background:var(--mustard);color:var(--brown);display:grid;place-items:center;font:800 30px var(--disp);box-shadow:0 0 0 3px var(--edge)}
+.pav{position:relative}.pav img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pid{flex:1 1 260px}
+.pid h2{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.ttl{font:700 14px Geist,sans-serif;letter-spacing:0;background:var(--k-blunder);color:#fff;border-radius:7px;padding:3px 8px}
+.rchips{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:22px}
+@media(max-width:600px){.rchips{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rc{padding:8px 10px}.rc b{font-size:21px}.rc i{display:none}.pav{width:50px;height:50px;font-size:22px}.pcard{gap:10px 14px}}
+.rc{background:var(--sf);border-radius:16px;padding:10px 14px;box-shadow:inset 0 0 0 1px var(--ln)}
+.rc span,.rc i{display:block;font-size:13px;color:var(--mu);font-style:normal}
+.rc b{display:block;font:800 26px/1.15 var(--disp)}
 @media(max-width:600px){.gm{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}.gmeta{grid-column:2;text-align:left}.gmeta span{display:inline}.gmeta span+span::before{content:", "}}
 @media(max-width:700px){.vsw a{padding:0 11px}.web .brand{font-size:0;gap:0}.fld>span{display:none}.fld,.fld input{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -1222,7 +1232,7 @@ $('#depth').onchange=e=>{const d=+e.target.value;depth=d;try{localStorage.setIte
  if(G&&G.depth!==d){G.depth=d;G.evals=[];G.an=[];G.coach=null;REP=null;stopAll();renderAll(false);runAnalysis(false)}};
 
 /* ---------- player ---------- */
-const PL={user:'',games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
+const PL={user:'',prof:null,stats:null,games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
 const PTABS=[['games','Games']];
 const DRAWN=new Set(['agreed','repetition','stalemate','insufficient','50move','timevsinsufficient']);
 const HOW={checkmated:['by checkmate','by checkmate'],resigned:['by resignation','by resignation'],timeout:['on time','on time'],abandoned:['by abandonment','by abandonment'],
@@ -1260,12 +1270,30 @@ async function loadPlayer(user,months){
   if(!alive())return;
   for(const g of (Array.isArray(d&&d.games)?d.games:[])){if(g.rules&&g.rules!=='chess'){skipped++;continue}const x=normG(g,u);if(x)out.push(x)}}
  out.sort((p,q)=>q.end-p.end);
- Object.assign(PL,{user:(out[0]&&out[0].user)||user,games:out,skipped,months,shown:25,partial});
+ pStatus('read','Loading games','Reading the player profile.',1);
+ const base=CC_API+encodeURIComponent(u),[prof,stats]=await Promise.all([ccGet(base,ctx).catch(()=>null),ccGet(base+'/stats',ctx).catch(()=>null)]);if(!alive())return;
+ Object.assign(PL,{user:(out[0]&&out[0].user)||user,prof,stats,games:out,skipped,months,shown:25,partial});
  try{localStorage.setItem('debrief.user',PL.user)}catch(e){}
  pStatus('hide');renderPlayer()}
-function pHead(){if(!PL.games.length&&!PL.user)return '';const n=PL.games.length,f=PL.games[n-1],l=PL.games[0];
+const ago=t=>{const s=Date.now()/1000-t;return s<3600?'within the last hour':s<86400?Math.round(s/3600)+' hours ago':s<172800?'yesterday':Math.round(s/86400)+' days ago'};
+function country(u){const m=String(u||'').match(/\/country\/([A-Z]{2})$/);if(!m)return '';try{return new Intl.DisplayNames(['en-GB'],{type:'region'}).of(m[1])||''}catch(e){return ''}}
+function rateChips(st){if(!st||typeof st!=='object')return '';const c=[];
+ for(const [k,l] of [['chess_rapid','Rapid'],['chess_blitz','Blitz'],['chess_bullet','Bullet'],['chess_daily','Daily']]){const x=st[k];if(!x||!x.last)continue;const r=x.record||{},n=(+r.win||0)+(+r.loss||0)+(+r.draw||0);
+  c.push(`<div class="rc"><span>${l}</span><b>${+x.last.rating||'-'}</b><i>${x.best&&x.best.rating?'best '+(+x.best.rating):''}${n?(x.best&&x.best.rating?', ':'')+n+' games':''}</i></div>`)}
+ if(st.tactics&&st.tactics.highest)c.push(`<div class="rc"><span>Puzzles</span><b>${+st.tactics.highest.rating||'-'}</b><i>highest rating</i></div>`);
+ if(st.puzzle_rush&&st.puzzle_rush.best)c.push(`<div class="rc"><span>Puzzle Rush</span><b>${+st.puzzle_rush.best.score||'-'}</b><i>best score</i></div>`);
+ return c.length?`<div class="rchips">${c.join('')}</div>`:''}
+function pHead(){if(!PL.games.length&&!PL.user)return '';const n=PL.games.length,f=PL.games[n-1],l=PL.games[0],pr=PL.prof&&typeof PL.prof==='object'?PL.prof:{};
  const span=n?`from ${new Date(f.end*1000).toLocaleDateString('en-GB',{month:'long',year:'numeric'})} to ${new Date(l.end*1000).toLocaleDateString('en-GB',{month:'long',year:'numeric'})}`:'';
- return `<div class="phd"><h2>${esc(PL.user)}</h2><p class="sub">${n} finished game${n===1?'':'s'} ${span}${PL.skipped?`, leaving out ${PL.skipped} variant game${PL.skipped===1?'':'s'}`:''}${PL.partial?'. chess.com stopped answering, so older months are missing':''}.</p></div>`}
+ const about=[pr.name,country(pr.country)].filter(Boolean).join(', ');
+ const when=[pr.joined?'Joined '+new Date(pr.joined*1000).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'',pr.last_online?'online '+ago(pr.last_online):''].filter(Boolean).join(', ');
+ const av=/^https:\/\//.test(pr.avatar||'')?`<img src="${esc(pr.avatar)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:'';
+ const url=/^https:\/\/www\.chess\.com\//.test(pr.url||'')?pr.url:'https://www.chess.com/member/'+encodeURIComponent(PL.user);
+ return `<div class="pcard"><div class="pav" aria-hidden="true">${esc(PL.user.slice(0,1).toUpperCase())}${av}</div>
+  <div class="pid"><h2>${esc(PL.user)}${pr.title?`<span class="ttl" title="Chess title">${esc(pr.title)}</span>`:''}</h2>
+  ${about||when?`<p class="sub">${esc([about,when].filter(Boolean).join('. '))}.</p>`:''}
+  <p class="sub">${n} finished game${n===1?'':'s'} ${span}${PL.skipped?`, leaving out ${PL.skipped} variant game${PL.skipped===1?'':'s'}`:''}${PL.partial?'. chess.com stopped answering, so older months are missing':''}.</p></div>
+  <a class="lk" href="${esc(url)}" target="_blank" rel="noopener">Profile on chess.com</a></div>${rateChips(PL.stats)}`}
 function pGames(){const gs=pFilter();if(!gs.length)return '<p class="note">No games for this time control in this period.</p>';
  const yr=new Date().getFullYear(),dfmt=t=>{const d=new Date(t*1000);return d.toLocaleDateString('en-GB',d.getFullYear()===yr?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'})};
  return `<div class="plist">${gs.slice(0,PL.shown).map(x=>`<button type="button" class="gm" data-gi="${PL.games.indexOf(x)}" aria-label="Review ${x.res} against ${esc(x.opp)}"><span class="rs ${x.res}" aria-hidden="true">${x.res==='win'?'W':x.res==='loss'?'L':'D'}</span>
