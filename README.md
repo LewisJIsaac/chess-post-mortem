@@ -18,6 +18,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 - [Player report](#player-report)
 - [Opening tree](#opening-tree)
 - [Recurring mistakes](#recurring-mistakes)
+- [Head to head](#head-to-head)
 - [Reviewing the game](#reviewing-the-game)
 - [Your rating guess](#your-rating-guess)
 - [Move quality and time](#move-quality-and-time)
@@ -45,6 +46,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 | Opening tree | Step through the moves you actually play, with your score after each one and the games behind it |
 | Top players | See what chess.com's top players play from any position in your tree |
 | Recurring mistakes | Stockfish checks your last 10 to 30 games and ranks the kinds of mistakes you keep making |
+| Head to head | Your record against any player, ratings side by side, and the openings you both play |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -223,6 +225,23 @@ The engine is shared with the game review, so opening a game pauses the scan. Co
 ![Recurring mistakes after checking 10 games: summary tiles, ranked priorities with example moves, and accuracy by phase](docs/screenshots/player-mistakes.png)
 
 > The sample games in these screenshots are random moves after the opening, which is why the mistake counts are so high.
+
+---
+
+## Head to head
+
+The **Head to head** tab compares you with another chess.com player. Type a username and press **Compare**, or pick one of the **Most played** chips, which list the opponents you've met most often in the loaded games. The page reads their games for the same period, plus their profile and stats.
+
+| Card | What it shows |
+| --- | --- |
+| Your record against them | Won, drawn and lost overall, by your colour and by time control, with your latest games against them (click one to review it) |
+| Ratings | Both players' current and best ratings for rapid, blitz, bullet and daily |
+| Openings you both play | Openings you both play with the same colour, with each player's games and score in them |
+| What they play | Their most played openings as White and as Black, with their score in each |
+
+The time control filter applies to all of it.
+
+![Head to head with a regular opponent: record, ratings, shared openings and what they play](docs/screenshots/player-h2h.png)
 
 ---
 
@@ -449,7 +468,7 @@ Your game data stays in your browser, with two exceptions. A game link sends you
 | --- | --- | --- |
 | Type or paste moves or a PGN | Yes | Yes |
 | Load a chess.com game link | No | Yes |
-| Player view (games, profile, report, openings, mistakes) | No | Yes |
+| Player view (games, profile, report, openings, mistakes, head to head) | No | Yes |
 | Engine grading, best moves, explanations | Yes | Yes |
 | Rating guess, breakdown, study plan | Yes | Yes |
 | Read a chess.com screenshot | Yes | No |

@@ -295,6 +295,15 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .omoves .sub,.ogames .sub{color:var(--mu);margin:0 0 12px;font-size:15px}
 .omv{display:grid;grid-template-columns:5.5em 3em minmax(0,1fr) 3.4em;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:12px;background:var(--sf);box-shadow:inset 0 0 0 1px var(--ln);margin-bottom:6px;cursor:pointer;text-align:left;font-size:15px}
 .omv:hover{background:var(--pe)}
+.rcard .gm{grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:10px 12px}.rcard .gmeta{grid-column:2;text-align:left}.rcard .gmeta span{display:inline}.rcard .gmeta span+span::before{content:", "}
+.hchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-4px 0 18px;font-size:14px;color:var(--mu)}
+.hchips button{border:0;border-radius:999px;background:var(--sf2);padding:0 12px;min-height:36px;cursor:pointer;font-size:14px;color:var(--ink)}
+.hchips button:hover{background:var(--pe)}
+.h2hh{font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0 0 6px}
+.ct{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.ct th,.ct td{text-align:left;padding:7px 8px 7px 0;border-top:1px solid var(--ln);vertical-align:top}
+.ct thead th{border-top:0;color:var(--mu);font-weight:600;font-size:13px}
+.ct td small{color:var(--mu);font-size:13px}
 .scanc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px}
 .scanp{flex:1 1 260px;color:var(--mu);font-size:15px}
 .scanp .prog{margin-top:6px}
@@ -1300,8 +1309,8 @@ $('#depth').onchange=e=>{const d=+e.target.value;depth=d;try{localStorage.setIte
  if(G&&G.depth!==d){G.depth=d;G.evals=[];G.an=[];G.coach=null;REP=null;stopAll();renderAll(false);runAnalysis(false)}};
 
 /* ---------- player ---------- */
-const PL={user:'',prof:null,stats:null,ocol:'w',opath:[],ot:null,top:null,topId:0,scan:{st:'idle',n:20,id:0,cache:new Map()},games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
-const PTABS=[['games','Games'],['report','Report'],['openings','Openings'],['mistakes','Mistakes']];
+const PL={user:'',prof:null,stats:null,ocol:'w',opath:[],ot:null,top:null,topId:0,scan:{st:'idle',n:20,id:0,cache:new Map()},h2h:null,h2hId:0,h2hIn:'',games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
+const PTABS=[['games','Games'],['report','Report'],['openings','Openings'],['mistakes','Mistakes'],['h2h','Head to head']];
 const DRAWN=new Set(['agreed','repetition','stalemate','insufficient','50move','timevsinsufficient']);
 const HOW={checkmated:['by checkmate','by checkmate'],resigned:['by resignation','by resignation'],timeout:['on time','on time'],abandoned:['by abandonment','by abandonment'],
  agreed:'by agreement',repetition:'by repetition',stalemate:'by stalemate',insufficient:'by insufficient material','50move':'by the 50-move rule',timevsinsufficient:'on time with insufficient material'};
@@ -1341,7 +1350,7 @@ async function loadPlayer(user,months){
  pStatus('read','Loading games','Reading the player profile.',1);
  const base=CC_API+encodeURIComponent(u),[prof,stats]=await Promise.all([ccGet(base,ctx).catch(()=>null),ccGet(base+'/stats',ctx).catch(()=>null)]);if(!alive())return;
  if(PL.scan.st==='run')Engine.stop();
- Object.assign(PL,{user:(out[0]&&out[0].user)||user,prof,stats,ot:null,opath:[],scan:{st:'idle',n:PL.scan.n,id:PL.scan.id+1,cache:new Map()},games:out,skipped,months,shown:25,partial});
+ Object.assign(PL,{user:(out[0]&&out[0].user)||user,prof,stats,ot:null,opath:[],scan:{st:'idle',n:PL.scan.n,id:PL.scan.id+1,cache:new Map()},h2h:null,h2hIn:'',games:out,skipped,months,shown:25,partial});
  try{localStorage.setItem('debrief.user',PL.user)}catch(e){}
  pStatus('hide');renderPlayer()}
 const ago=t=>{const s=Date.now()/1000-t;return s<3600?'within the last hour':s<86400?Math.round(s/3600)+' hours ago':s<172800?'yesterday':Math.round(s/86400)+' days ago'};
@@ -1593,7 +1602,47 @@ $('#player').addEventListener('click',e=>{const t=e.target.closest('[data-act=sc
  if(t.dataset.act==='scanstop'){PL.scan.st='paused';Engine.stop();renderPlayer();return}
  const x=PL.games.find(y=>y.g.url===t.dataset.sg);if(x){location.hash='review';ccLoadGame(x.g,PL.user,+t.dataset.ply||0)}});
 $('#player').addEventListener('change',e=>{if(e.target.id==='scanN'){PL.scan.n=+e.target.value||20;if(PL.scan.st==='run'){PL.scan.st='paused';Engine.stop()}renderPlayer()}});
-const PVIEW={games:pGames,report:pReport,openings:pOpenings,mistakes:pMistakes};
+/* ---------- head to head ---------- */
+async function loadH2H(u){const id=++PL.h2hId,alive=()=>id===PL.h2hId,lu=u.toLowerCase();
+ const set=o=>{if(!alive())return;PL.h2h=Object.assign({u},o);if(PL.tab==='h2h'&&curView==='player')renderPlayer()};
+ if(lu===PL.user.toLowerCase()){set({st:'err',msg:'That is the player already loaded. Enter someone else.'});return}
+ const ctx={alive,player:true,retry:n=>set({st:'load',msg:`chess.com did not answer, so the page is trying again (${n} of 2).`})};
+ set({st:'load',msg:`Reading ${u}'s game archive.`});
+ let a;try{a=await ccGet(CC_API+encodeURIComponent(lu)+'/games/archives',ctx)}catch(e){if(!alive())return;set({st:'err',msg:e&&e.code==='404'?`chess.com did not find a player called ${u}.`:'chess.com would not share the games. Try again in a minute.'});return}
+ ctx.player=false;const now=new Date(),cut=now.getFullYear()*12+now.getMonth()-(PL.months-1);
+ const list=(Array.isArray(a&&a.archives)?a.archives:[]).filter(x=>{const m=/^https:\/\/api\.chess\.com\/.*\/(\d{4})\/(\d{2})\/?$/.exec(x);return m&&+m[1]*12+(+m[2]-1)>=cut}).reverse();
+ const games=[];for(let i=0;i<list.length;i++){set({st:'load',msg:`Reading ${u}'s games (${i+1} of ${list.length} months).`});
+  let d;try{d=await ccGet(list[i],ctx)}catch(e){if(!alive())return;break}if(!alive())return;
+  for(const g of (Array.isArray(d&&d.games)?d.games:[])){if(g.rules&&g.rules!=='chess')continue;const x=normG(g,lu);if(x)games.push(x)}}
+ const base=CC_API+encodeURIComponent(lu),[prof,stats]=await Promise.all([ccGet(base,ctx).catch(()=>null),ccGet(base+'/stats',ctx).catch(()=>null)]);if(!alive())return;
+ set({u:(games[0]&&games[0].user)||u,st:'ok',games,prof,stats})}
+function pH2H(){const H=PL.h2h,gs=pFilter();
+ const opps=(()=>{const m=new Map();for(const x of PL.games){const k=x.opp.toLowerCase();m.set(k,{n:x.opp,c:((m.get(k)||{}).c||0)+1})}return [...m.values()].filter(o=>o.c>=2).sort((p,q)=>q.c-p.c).slice(0,6)})();
+ const form=`<form class="scanc" id="h2hForm"><label class="fld"><span>Opponent</span><input id="h2hUser" type="text" placeholder="chess.com username" autocapitalize="off" spellcheck="false" value="${esc(PL.h2hIn||(H&&H.u)||'')}"></label><button class="btn p" type="submit">Compare</button>
+  ${H&&H.st==='load'?`<span class="scanp"><span class="spin"></span>${esc(H.msg)}</span>`:H&&H.st==='err'?`<span class="scanp err">${esc(H.msg)}</span>`:''}</form>
+  ${opps.length?`<div class="hchips">Most played:${opps.map(o=>`<button type="button" data-h2h="${esc(o.n)}">${esc(o.n)} <small>${o.c}</small></button>`).join('')}</div>`:''}`;
+ if(!H||H.st!=='ok')return form+(H?'':`<p class="note">Compare yourself with any chess.com player: your record against them, your ratings side by side, and the openings you both play.</p>`);
+ const them=H.games.filter(x=>PL.tc==='all'||x.cls===PL.tc),vs=gs.filter(x=>x.opp.toLowerCase()===H.u.toLowerCase()),me=PL.user;
+ const st=(S,k)=>{const x=S&&S[k];return x&&x.last?`${+x.last.rating||'-'}${x.best&&x.best.rating?` <small>best ${+x.best.rating}</small>`:''}`:'-'};
+ const rows=[['chess_rapid','Rapid'],['chess_blitz','Blitz'],['chess_bullet','Bullet'],['chess_daily','Daily']].filter(([k])=>(PL.stats&&PL.stats[k])||(H.stats&&H.stats[k]));
+ const fam=a=>{const m=new Map();for(const x of a){if(!x.fam)continue;const k=x.me+'|'+x.fam;if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return m};
+ const mf=fam(gs),tf=fam(them),both=[...mf.keys()].filter(k=>tf.has(k)&&mf.get(k).length>=2&&tf.get(k).length>=2).sort((p,q)=>(mf.get(q).length+tf.get(q).length)-(mf.get(p).length+tf.get(p).length)).slice(0,6);
+ const tops=c=>[...tf].filter(([k])=>k.startsWith(c+'|')).sort((p,q)=>q[1].length-p[1].length).slice(0,3).map(([k,a])=>bar(`${esc(k.slice(2))} <small>${a.length}</small>`,scoreOf(a),pc(scoreOf(a)))).join('')||'<p class="note">Not enough games.</p>';
+ const tcRows=PL.tc==='all'?TCS.map(([k,l])=>wdlRow(l,vs.filter(x=>x.cls===k))).join(''):'';
+ return form+`<h3 class="h2hh">${esc(me)} vs ${esc(H.u)}</h3><p class="sub" style="color:var(--mu);margin:0 0 16px">${them.length} of ${esc(H.u)}'s finished games in the same period${PL.tc==='all'?'':', '+PL.tc+' only'}.${them.length?` They scored ${pc(scoreOf(them))}.`:''}</p>
+ <div class="rgrid">
+ <section class="rcard"><h3>Your record against them</h3>${vs.length?`<p class="sub">${vs.length} game${vs.length===1?'':'s'} in this period. You scored ${pc(scoreOf(vs))}.</p>${wdlRow('All games',vs)}${wdlRow('You as White',vs.filter(x=>x.me==='w'))}${wdlRow('You as Black',vs.filter(x=>x.me==='b'))}${tcRows}
+  <div class="key"><span><i style="background:var(--win)"></i>Won</span><span><i style="background:var(--drawc)"></i>Drawn</span><span><i style="background:var(--loss)"></i>Lost</span></div>
+  <h4>Latest games</h4><div class="plist">${vs.slice(0,4).map(x=>gmRow(x)).join('')}</div>`:`<p class="sub">You have not played ${esc(H.u)} in this period.</p>`}</section>
+ <section class="rcard"><h3>Ratings</h3><p class="sub">Current ratings on chess.com, with each player's best.</p>${rows.length?`<table class="ct"><thead><tr><th></th><th>${esc(me)}</th><th>${esc(H.u)}</th></tr></thead><tbody>${rows.map(([k,l])=>`<tr><th>${l}</th><td>${st(PL.stats,k)}</td><td>${st(H.stats,k)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">chess.com did not share the ratings.</p>'}</section>
+ <section class="rcard"><h3>Openings you both play</h3><p class="sub">Same opening and colour, with each player's games and score in it.</p>${both.length?`<table class="ct"><thead><tr><th>Opening</th><th>${esc(me)}</th><th>${esc(H.u)}</th></tr></thead><tbody>${both.map(k=>`<tr><td>${esc(k.slice(2))} <small>as ${k[0]==='w'?'White':'Black'}</small></td><td>${pc(scoreOf(mf.get(k)))} <small>${mf.get(k).length}</small></td><td>${pc(scoreOf(tf.get(k)))} <small>${tf.get(k).length}</small></td></tr>`).join('')}</tbody></table>`:'<p class="note">No openings in common with at least 2 games each.</p>'}</section>
+ <section class="rcard"><h3>What ${esc(H.u)} plays</h3><p class="sub">Their most played openings and their score in each.</p><h4>As White</h4>${tops('w')}<h4>As Black</h4>${tops('b')}</section>
+ </div>`}
+$('#player').addEventListener('click',e=>{const t=e.target.closest('[data-h2h]');if(!t)return;PL.h2hIn=t.dataset.h2h;loadH2H(t.dataset.h2h)});
+$('#player').addEventListener('input',e=>{if(e.target.id==='h2hUser')PL.h2hIn=e.target.value});
+$('#player').addEventListener('submit',e=>{if(e.target.id!=='h2hForm')return;e.preventDefault();const u=$('#h2hUser').value.trim().replace(/^@/,'');
+ if(!/^[A-Za-z0-9_-]{2,30}$/.test(u)){PL.h2h={u,st:'err',msg:u?'chess.com usernames only use letters, numbers, hyphens and underscores.':'Enter a chess.com username first.'};renderPlayer();return}loadH2H(u)});
+const PVIEW={games:pGames,report:pReport,openings:pOpenings,mistakes:pMistakes,h2h:pH2H};
 function renderPlayer(){
  $('#pHead').innerHTML=pHead();const has=PL.games.length>0;$('#pTools').hidden=!has;
  if(!has){$('#pBody').innerHTML=PL.user?'<p class="note">No finished standard games in this period. Try a longer period.</p>':`<div class="pempty"><h2>All your games in one place</h2><p>Enter your chess.com username above to list your recent finished games. Pick any game to review it move by move.</p></div>`;return}
