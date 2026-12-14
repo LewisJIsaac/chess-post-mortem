@@ -334,7 +334,7 @@ Serve it over HTTP rather than opening the file directly: browsers block Web Wor
 | Pieces | The cburnett set, embedded as data URIs |
 | Fonts | Geist and Geist Mono from Google Fonts |
 | Storage | Games are not saved: every visit starts empty. Only the engine setting (`debrief.depth`) and your chess.com username (`debrief.user`) are remembered, in the browser's local storage |
-| Game links | chess.com's [Published-Data API](https://www.chess.com/news/view/published-data-api) (`api.chess.com`), called from your browser |
+| Game links | chess.com's [Published-Data API](https://www.chess.com/news/view/published-data-api) (`api.chess.com`), called from your browser. If chess.com doesn't allow a normal request from the page, it falls back to the API's documented JSONP mode (`?callback=`) |
 
 Your game data stays in your browser, with two exceptions. A game link sends your username to chess.com's public API to read your game archive. On claude.ai, the screenshot and the engine review are sent to Claude.
 
@@ -362,7 +362,7 @@ Outside Claude, the import bar leads with game links: the screenshot button is h
 - The rating guess comes from a single game and depends on the engine's time per position. Expect it to move by around 100 points between runs.
 - Grades near the boundaries (for example Good versus Inaccuracy) can change between runs for the same reason.
 - The explanations are rule-based summaries of the engine lines. They name concrete things such as forks, hanging pieces, lost material and missed wins, but they don't name every positional idea. Use **Explain with Claude** or the Lichess link to dig deeper.
-- Game links need the username of one of the two players, and only finished games appear in chess.com's archive. A long history can take a few seconds to search, as the page reads one month at a time.
+- Game links need the username of one of the two players, and only finished games appear in chess.com's archive. A long history can take a few seconds to search, as the page reads one month at a time. chess.com sometimes turns away requests from web pages for a while. The page tries each request up to three times, a few seconds apart. If chess.com still says no, the page opens the moves box so you can paste the PGN instead, or you can try the link again a little later.
 - Screenshot reading works best on a clean crop of the chess.com move list. Unusual layouts may need a manual fix in the move box.
 - The engine runs on a single thread, so speed depends on your device. It is slower on older phones and in Safari.
 

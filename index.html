@@ -1002,16 +1002,35 @@ function parsePGN(t){t=String(t||'');const H={};for(const m of t.matchAll(/\[(\w
  const start='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
  return {sans,result:['1-0','0-1','1/2-1/2'].includes(H.Result)?H.Result:result,times,white:H.White||'',black:H.Black||'',wr:+H.WhiteElo||null,br:+H.BlackElo||null,
   odd:(!!H.Variant&&!/^standard$/i.test(H.Variant))||(!!H.FEN&&H.FEN.trim()!==start)}}
-async function ccGet(url){let r;try{r=await fetch(url)}catch(e){throw {code:'net'}}
- if(r.status===404||r.status===410)throw {code:'404'};if(r.status===429)throw {code:'busy'};if(!r.ok)throw {code:'http',status:r.status};
- try{return await r.json()}catch(e){throw {code:'http',status:r.status}}}
+/* chess.com often sends no CORS headers to web pages, so a failed fetch switches to JSONP (?callback=), which its API documents. */
+let ccJsonp=false;
+function jsonp(url,ms){return new Promise((res,rej)=>{const fn='debriefcc'+Math.random().toString(36).replace(/[^a-z]/g,'').slice(0,10)+'x',s=document.createElement('script');let done=false;
+ const end=(err,v)=>{if(done)return;done=true;clearTimeout(t);window[fn]=()=>{};s.remove();err?rej(err):res(v)};
+ const t=setTimeout(()=>end({code:'net'}),ms||30000);window[fn]=v=>end(null,v);
+ s.onerror=()=>end({code:'net'});s.onload=()=>setTimeout(()=>end({code:'net'}),0);
+ s.src=url+(url.includes('?')?'&':'?')+'callback='+fn;document.head.appendChild(s)})}
+async function ccOnce(url){
+ if(!ccJsonp){let r=null;try{r=await fetch(url)}catch(e){ccJsonp=true}
+  if(r){if(r.status===404||r.status===410)throw {code:'404'};if(r.status===429)throw {code:'busy'};if(!r.ok)throw {code:'http',status:r.status};
+   try{return await r.json()}catch(e){throw {code:'http',status:r.status}}}}
+ return jsonp(url)}
+/* chess.com turns requests away now and then, so a blocked request is tried up to three times, both ways each time. */
+const ccUp=()=>jsonp('https://api.chess.com/pub/country/GB',15000).then(()=>true,()=>false);
+async function ccGet(url,id,player){
+ for(let n=1;;n++){
+  try{return await ccOnce(url)}catch(e){
+   const c=e&&e.code;if((c!=='net'&&c!=='busy')||n>=3||id!==runId)throw e;
+   if(player&&c==='net'&&n>=2&&await ccUp())throw {code:'404'};
+   if(id!==runId)throw e;
+   status('read','Finding your game',`chess.com did not answer, so the page is trying again (${n} of 2).`,null);
+   ccJsonp=false;await new Promise(r=>setTimeout(r,n===1?1500:4000))}}}
 async function findGame(L,user,id){
- const a=await ccGet(CC_API+encodeURIComponent(user.toLowerCase())+'/games/archives');if(id!==runId)return null;
+ const a=await ccGet(CC_API+encodeURIComponent(user.toLowerCase())+'/games/archives',id,true);if(id!==runId)return null;
  const months=(Array.isArray(a&&a.archives)?a.archives:[]).filter(u=>/^https:\/\/api\.chess\.com\//.test(u)).reverse();
  for(let i=0;i<months.length;i++){
   const ym=months[i].match(/(\d{4})\/(\d{2})\/?$/),mo=ym?new Date(+ym[1],+ym[2]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'an earlier month';
   status('read','Finding your game',`Searching ${user}'s games from ${mo}.`,months.length>1?i/months.length:null);
-  const d=await ccGet(months[i]);if(id!==runId)return null;
+  const d=await ccGet(months[i],id);if(id!==runId)return null;
   const gs=Array.isArray(d&&d.games)?d.games:[];
   const hit=gs.find(g=>idOf(g.url)===L.id&&(!L.type||String(g.url).includes('/'+L.type+'/')));if(hit)return hit;
   if(L.type!=='daily'){const ids=gs.filter(g=>/\/live\//.test(g.url||'')).map(g=>+idOf(g.url)).filter(Boolean);if(ids.length&&Math.max(...ids)<+L.id)break}}
@@ -1038,10 +1057,10 @@ async function importLink(L,user){
  status('read','Finding your game',`Asking chess.com for ${user}'s game archive.`,null);
  let g=null;
  try{g=await findGame(L,user,id)}catch(e){if(id!==runId)return;const c=e&&e.code;
-  if(c==='404'){status('error','Player not found',`chess.com has no player called ${user}.`);linkErr('Check the spelling of your username.','#lnkUser');return}
+  if(c==='404'){status('error','Player not found',`chess.com did not find a player called ${user}.`);linkErr('Check the spelling of your username. If it is right, try again in a minute.','#lnkUser');return}
   if(c==='busy'){status('error','chess.com is busy','It asked the page to slow down. Wait a minute, then try again.');$('#linkf').hidden=false;return}
   if(c==='http'){status('error','chess.com returned an error',`It answered with error ${e.status}. Try again in a minute, or paste the PGN instead. `+PGN_HINT);$('#linkf').hidden=false;return}
-  status('error','Could not reach chess.com','chess.com did not answer or turned the request away. Check your connection and try again in a minute, or paste the PGN instead. '+PGN_HINT);$('#linkf').hidden=false;return}
+  status('error','chess.com would not share the game','chess.com turned the request away, or your network blocks it. Try again in a minute, or paste the PGN in the box below. '+PGN_HINT);openText('');return}
  if(id!==runId)return;
  if(!g){status('error','Game not found',`Game ${L.id} is not among ${user}'s finished games on chess.com.`);linkErr(`Check that the link is for one of ${user}'s games. A game that has only just finished can take a few minutes to appear.`);return}
  const P=parsePGN(g.pgn);
