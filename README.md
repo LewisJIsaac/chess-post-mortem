@@ -37,7 +37,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 | Feature | What you get |
 | --- | --- |
 | Import | Paste a chess.com game link or a move-list screenshot, or type or paste moves or a PGN |
-| Your games | Enter a chess.com username to list your recent games, then pick one to review |
+| Your games | Enter a chess.com username to see a profile card and your recent games, then pick one to review |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -136,6 +136,8 @@ Enter a username, choose a period (this month, 3, 6 or 12 months) and press **Lo
 - the opening, as chess.com names it
 - how it ended, for example *Won on time* or *Lost by resignation*
 - the time control and the date
+
+At the top, a profile card shows the player's avatar, any title, their country and when they joined. Below it are their current and best ratings for rapid, blitz, bullet and daily, their highest puzzle rating and their best Puzzle Rush score, with a link to the chess.com profile.
 
 Filter by time control (bullet, blitz, rapid or daily) and press **Show more** for older games. Click a game to review it on the board, with names, ratings and move times filled in. Your side is marked as you. Chess960 and other variants are left out.
 
