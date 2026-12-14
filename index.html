@@ -295,6 +295,12 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .omoves .sub,.ogames .sub{color:var(--mu);margin:0 0 12px;font-size:15px}
 .omv{display:grid;grid-template-columns:5.5em 3em minmax(0,1fr) 3.4em;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:12px;background:var(--sf);box-shadow:inset 0 0 0 1px var(--ln);margin-bottom:6px;cursor:pointer;text-align:left;font-size:15px}
 .omv:hover{background:var(--pe)}
+.scanc{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 16px}
+.scanp{flex:1 1 260px;color:var(--mu);font-size:15px}
+.scanp .prog{margin-top:6px}
+.tops{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:16px}
+.tops .card{box-shadow:inset 0 0 0 1px var(--ln)}
+
 .topb{margin-top:22px;padding-top:18px;border-top:2px solid var(--ln)}
 .topb h3{font-size:20px;margin-bottom:4px}
 .exh{font-size:15px;margin:14px 0 6px;color:var(--mu)}
@@ -1215,7 +1221,7 @@ function ccLoadGame(g,user,ply){
  startGame(gm,{coach:hasClaude===true,ply:ply||0})}
 
 /* ---------- flow ---------- */
-function stopAll(){runId++;Engine.stop();stopAuto()}
+function stopAll(){runId++;if(PL.scan.st==='run')PL.scan.st='paused';Engine.stop();stopAuto()}
 function stopAuto(){if(autoT){clearInterval(autoT);autoT=null;$('#bPlay').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';$('#bPlay').setAttribute('aria-label','Play through moves')}}
 function startGame(g,opts){
  document.body.classList.remove('empty');
@@ -1294,8 +1300,8 @@ $('#depth').onchange=e=>{const d=+e.target.value;depth=d;try{localStorage.setIte
  if(G&&G.depth!==d){G.depth=d;G.evals=[];G.an=[];G.coach=null;REP=null;stopAll();renderAll(false);runAnalysis(false)}};
 
 /* ---------- player ---------- */
-const PL={user:'',prof:null,stats:null,ocol:'w',opath:[],ot:null,top:null,topId:0,games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
-const PTABS=[['games','Games'],['report','Report'],['openings','Openings']];
+const PL={user:'',prof:null,stats:null,ocol:'w',opath:[],ot:null,top:null,topId:0,scan:{st:'idle',n:20,id:0,cache:new Map()},games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
+const PTABS=[['games','Games'],['report','Report'],['openings','Openings'],['mistakes','Mistakes']];
 const DRAWN=new Set(['agreed','repetition','stalemate','insufficient','50move','timevsinsufficient']);
 const HOW={checkmated:['by checkmate','by checkmate'],resigned:['by resignation','by resignation'],timeout:['on time','on time'],abandoned:['by abandonment','by abandonment'],
  agreed:'by agreement',repetition:'by repetition',stalemate:'by stalemate',insufficient:'by insufficient material','50move':'by the 50-move rule',timevsinsufficient:'on time with insufficient material'};
@@ -1334,7 +1340,8 @@ async function loadPlayer(user,months){
  out.sort((p,q)=>q.end-p.end);
  pStatus('read','Loading games','Reading the player profile.',1);
  const base=CC_API+encodeURIComponent(u),[prof,stats]=await Promise.all([ccGet(base,ctx).catch(()=>null),ccGet(base+'/stats',ctx).catch(()=>null)]);if(!alive())return;
- Object.assign(PL,{user:(out[0]&&out[0].user)||user,prof,stats,games:out,skipped,months,shown:25,partial});
+ if(PL.scan.st==='run')Engine.stop();
+ Object.assign(PL,{user:(out[0]&&out[0].user)||user,prof,stats,ot:null,opath:[],scan:{st:'idle',n:PL.scan.n,id:PL.scan.id+1,cache:new Map()},games:out,skipped,months,shown:25,partial});
  try{localStorage.setItem('debrief.user',PL.user)}catch(e){}
  pStatus('hide');renderPlayer()}
 const ago=t=>{const s=Date.now()/1000-t;return s<3600?'within the last hour':s<86400?Math.round(s/3600)+' hours ago':s<172800?'yesterday':Math.round(s/86400)+' days ago'};
@@ -1539,7 +1546,54 @@ async function loadTop(){const [kind,lab]=topKind(),id=++PL.topId,alive=()=>id==
  if(!alive())return;games.sort((p,q)=>q.end-p.end);
  if(!games.length){set('err','chess.com did not share any of their recent games. Try again in a minute.');return}
  PL.top={kind,st:'ok',players,games};if(PL.tab==='openings')renderPlayer()}
-const PVIEW={games:pGames,report:pReport,openings:pOpenings};
+/* ---------- recurring mistakes ---------- */
+const SCAN_D=10;
+function scanGame(x){const P=parsePGN(x.g.pgn);if(P.odd||!P.sans.length)return {bad:true};const w=x.g.white||{},b=x.g.black||{};
+ const g=makeGame(P.sans.slice(0,100),{times:P.times,side:x.me,white:w.username,black:b.username,result:P.result});if(g.error)return {bad:true};g.x=x;return g}
+function scanProgress(){const S=PL.scan,el=$('#scanTxt');if(!el)return;const n=(S.list||[]).length,f=n?(S.gi+(S.tot?S.pos/S.tot:0))/n:0;
+ el.textContent=S.st==='run'?`Checking game ${S.gi+1} of ${n}, position ${S.pos+1} of ${S.tot}.`:'';const bar=$('#scanBar');if(bar)bar.style.width=Math.round(f*100)+'%'}
+async function runScan(){const S=PL.scan,id=++S.id;S.st='run';S.list=pFilter().slice(0,S.n);S.gi=0;S.pos=0;S.tot=0;renderPlayer();
+ const alive=()=>id===S.id&&S.st==='run'&&PL.scan===S;
+ try{await Engine.init()}catch(e){if(PL.scan===S){S.st='err';renderPlayer()}return}
+ for(let gi=0;gi<S.list.length;gi++){const x=S.list[gi];let g=S.cache.get(x.g.url);if(!g){g=scanGame(x);S.cache.set(x.g.url,g)}if(g.bad||g.done)continue;
+  for(let i=0;i<g.fens.length;i++){if(g.evals[i])continue;if(!alive())return;S.gi=gi;S.pos=i;S.tot=g.fens.length;if(i%4===0)scanProgress();
+   let e;try{e=await evalPos(g.fens[i],SCAN_D)}catch(err){if(PL.scan===S){S.st='err';renderPlayer()}return}
+   if(!alive())return;g.evals[i]=e}
+  for(let k=1;k<g.fens.length;k++)analysePly(g,k);g.done=true;if(PL.tab==='mistakes'&&curView==='player')renderPlayer()}
+ if(alive()){S.st='done';renderPlayer()}}
+function scanAgg(){const S=PL.scan,gs=(S.list||[]).map(x=>S.cache.get(x.g.url)).filter(g=>g&&g.done);
+ const T={},cnt={blunder:0,mistake:0,inaccuracy:0},gacc=[],ph={o:[],m:[],e:[]};
+ const add=(t,g,k,w)=>{const o=T[t]||(T[t]={t,w:0,n:0,games:new Set(),ex:[]});o.w+=w;o.n++;if(!o.games.has(g)&&o.ex.length<3)o.ex.push({g,k});o.games.add(g)};
+ for(const g of gs){const me=g.side;let sA=0,sH=0,n=0;
+  for(let k=1;k<g.fens.length;k++){const m=g.mv[k-1],a=g.an[k];if(!a||m.color!==me)continue;sA+=a.acc;sH+=1/Math.max(a.acc,5);n++;ph[a.phase].push(a.acc);
+   const w=a.cls==='blunder'?3:a.cls==='mistake'?2:a.cls==='inaccuracy'?1:0;if(!w)continue;cnt[a.cls]++;
+   for(const t of a.tags)if(t!=='punished'&&TOPICS[t])add(t,g,k,t==='positional'?w*.6:w);if(a.phase==='e')add('endgame',g,k,w);
+   if(g.times&&g.times[k-1]!=null&&g.times[k-1]<3)add('time',g,k,1.5)}
+  if(n)gacc.push((sA/n+n/sH)/2);
+  const mine=g.mv.map((m,i)=>({m,k:i+1})).filter(o=>o.m.color===me);
+  const eq=mine.slice(0,8).filter(o=>o.m.piece==='q');if(eq.length>=2)add('earlyQueen',g,eq[0].k,1.2);
+  const cast=mine.findIndex(o=>o.m.flags.includes('k')||o.m.flags.includes('q'));if(mine.length>=15&&(cast<0||cast>11))add('castle',g,mine[cast<0?11:cast].k,2);
+  if(mine.length>=10){const map=boardMap(g.fens[mine[9].k]),home=me==='w'?{b1:'n',g1:'n',c1:'b',f1:'b'}:{b8:'n',g8:'n',c8:'b',f8:'b'};if(Object.keys(home).filter(q=>map[q]&&map[q].t===home[q]&&map[q].c===me).length>=2)add('develop',g,mine[9].k,1.8)}}
+ return {gs,cnt,acc:gacc.length?gacc.reduce((p,q)=>p+q,0)/gacc.length:null,ph,tops:Object.values(T).sort((p,q)=>q.w-p.w).slice(0,5)}}
+function pMistakes(){const S=PL.scan,gs=pFilter(),n=Math.min(S.n,gs.length);if(!gs.length)return '<p class="note">No games for this time control in this period.</p>';
+ const A=scanAgg(),done=A.gs.length,cached=gs.slice(0,S.n).filter(x=>{const g=S.cache.get(x.g.url);return g&&g.done}).length;
+ const btn=S.st==='run'?'<button class="btn o" type="button" data-act="scanstop">Stop</button>':`<button class="btn p" type="button" data-act="scan">${cached&&cached<n?'Resume the scan':cached>=n?'Scan again':'Scan my games'}</button>`;
+ const head=`<p class="sub" style="color:var(--mu);margin:0 0 14px;max-width:70ch">Stockfish checks your ${n} most recent games${PL.tc==='all'?'':' of '+PL.tc} at a quick depth of ${SCAN_D}, in your browser, then adds up the kinds of mistakes you make. It takes about 10 to 20 seconds a game. Opening a game to review pauses the scan.</p>
+  <div class="scanc"><label class="sel" for="scanN"><span>Games</span><select id="scanN">${[10,20,30].map(v=>`<option value="${v}"${v===S.n?' selected':''}>${v}</option>`).join('')}</select></label>${btn}
+  <div class="scanp">${S.st==='err'?'The chess engine could not start. Reload the page to try again.':S.st==='paused'?`Paused after ${done} of ${n} games.`:S.st==='done'?`Checked ${done} games.`:S.st==='run'?'':'Nothing checked yet.'}<span id="scanTxt"></span>${S.st==='run'?'<div class="prog"><i id="scanBar"></i></div>':''}</div></div>`;
+ if(!done)return head;
+ const per=c=>(A.cnt[c]/done).toFixed(1),ex=e=>`<button type="button" data-sg="${esc(e.g.x.g.url)}" data-ply="${e.k}">${esc(moveLabel(e.k-1)+e.g.mv[e.k-1].san)} vs ${esc(e.g.x.opp)}</button>`;
+ const tiles=`<div class="rchips"><div class="rc"><span>Games checked</span><b>${done}</b><i>depth ${SCAN_D}</i></div><div class="rc"><span>Accuracy</span><b>${A.acc!=null?Math.round(A.acc)+'%':'-'}</b><i>average per game</i></div><div class="rc"><span>Blunders</span><b>${per('blunder')}</b><i>per game</i></div><div class="rc"><span>Mistakes</span><b>${per('mistake')}</b><i>per game</i></div><div class="rc"><span>Inaccuracies</span><b>${per('inaccuracy')}</b><i>per game</i></div></div>`;
+ const pa=v=>v.length?v.reduce((p,q)=>p+q,0)/v.length:null;
+ const phase=`<section class="rcard"><h3>Accuracy by phase</h3><p class="sub">Average accuracy of your moves in each part of the game.</p>${[['Opening',A.ph.o],['Middlegame',A.ph.m],['Endgame',A.ph.e]].filter(r=>r[1].length).map(r=>bar(`${r[0]} <small>${r[1].length}</small>`,pa(r[1])/100,Math.round(pa(r[1]))+'%')).join('')}</section>`;
+ const cards=A.tops.length?A.tops.map((t,i)=>{const T=TOPICS[t.t];return `<article class="card"><span class="num">Priority ${i+1}</span><h4>${esc(T[0])}</h4><p class="why">In ${t.games.size} of ${done} games${t.n>t.games.size?`, ${t.n} times in all`:''}.</p><p>${esc(T[1])}</p><div class="ev" aria-label="Examples from your games">${t.ex.map(ex).join('')}</div>${T[2]?`<a class="lk" href="${esc(T[2][1])}" target="_blank" rel="noopener">${esc(T[2][0])}</a>`:''}</article>`}).join(''):'<p class="note">No repeated weaknesses stood out in these games.</p>';
+ return head+tiles+`<h3 style="font-size:22px;margin-top:8px">What keeps costing you</h3><p class="sub" style="color:var(--mu);margin:4px 0 0">Ranked by how much each cost you across the games, weighting blunders over mistakes and inaccuracies. Each example opens the review at that move.</p><div class="tops">${cards}</div><div class="rgrid" style="margin-top:16px">${phase}</div>`}
+$('#player').addEventListener('click',e=>{const t=e.target.closest('[data-act=scan],[data-act=scanstop],[data-sg]');if(!t)return;
+ if(t.dataset.act==='scan'){if(PL.scan.st!=='run'){const c=PL.scan.list&&PL.scan.list.length&&pFilter().slice(0,PL.scan.n).every(x=>{const g=PL.scan.cache.get(x.g.url);return g&&g.done});if(c)PL.scan.cache=new Map();runScan()}return}
+ if(t.dataset.act==='scanstop'){PL.scan.st='paused';Engine.stop();renderPlayer();return}
+ const x=PL.games.find(y=>y.g.url===t.dataset.sg);if(x){location.hash='review';ccLoadGame(x.g,PL.user,+t.dataset.ply||0)}});
+$('#player').addEventListener('change',e=>{if(e.target.id==='scanN'){PL.scan.n=+e.target.value||20;if(PL.scan.st==='run'){PL.scan.st='paused';Engine.stop()}renderPlayer()}});
+const PVIEW={games:pGames,report:pReport,openings:pOpenings,mistakes:pMistakes};
 function renderPlayer(){
  $('#pHead').innerHTML=pHead();const has=PL.games.length>0;$('#pTools').hidden=!has;
  if(!has){$('#pBody').innerHTML=PL.user?'<p class="note">No finished standard games in this period. Try a longer period.</p>':`<div class="pempty"><h2>All your games in one place</h2><p>Enter your chess.com username above to list your recent finished games. Pick any game to review it move by move.</p></div>`;return}
