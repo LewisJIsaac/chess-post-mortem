@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess game debrief</title>
-<meta name="claude:search" content="A chess game review tool. Paste a screenshot of a chess.com move list and it reads the moves, replays them on a board you can step through, grades every move with the Stockfish engine and shows the best move. It also estimates your rating from the game and suggests openings and skills to study. Bright cobalt and white design with a periwinkle board, like a post-game review or analysis board.">
+<meta name="claude:search" content="A chess game review tool. Paste a screenshot of a chess.com move list and it reads the moves, replays them on a board you can step through, grades every move with the Stockfish engine and shows the best move. It also estimates your rating from the game and suggests openings and skills to study. Retro 1970s look with an orange, mustard and brown ring pattern, cream panels and a cream and terracotta board, like a post-game review or analysis board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Geist:wght@400..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#F6F6F1,#0C0E13);--sf:light-dark(#FFFFFF,#161922);--sf2:light-dark(#EEEEE7,#202430);
---ink:light-dark(#12141A,#EEF0F6);--mu:light-dark(#5A5F6E,#9DA3B2);--ln:light-dark(#E0E0D8,#2A2E3A);
---co:light-dark(#2A43EC,#2537BE);--cot:light-dark(#2A43EC,#93A0FF);--pe:light-dark(#DFE3FF,#161B36);--cr:#FF5432;
---sl:#E8EBFF;--sd:#8C9BF3;--hl:#FFF0A3;--hd:#E9D36C;--gr:#191C27;
---k-book:#A88A62;--k-best:#2A43EC;--k-excellent:#1C98D8;--k-good:#878FA3;--k-inaccuracy:#DDA600;--k-mistake:#FF8420;--k-blunder:#EA3026;--k-forced:#878FA3}
+--bg:light-dark(#FFF5E4,#1C110B);--sf:light-dark(#FFFCF6,#28180F);--sf2:light-dark(#F7E5C9,#3A2418);
+--ink:light-dark(#2E140A,#F9E8CF);--mu:light-dark(#7A5440,#C9A88C);--ln:light-dark(#EBD3B0,#4A2F22);
+--pri:light-dark(#5A1E0E,#F2A13A);--prit:light-dark(#FFF3E0,#2E140A);--cot:light-dark(#B8441A,#F5A949);--pe:light-dark(#FCE2BE,#2C1A10);--cr:#E2582B;
+--brown:#3B1508;--cream:#FFF1DA;--orange:#E2582B;--mustard:#F2A13A;--edge:light-dark(#3B1508,#0E0603);
+--disp:Fraunces,"Cooper Black",Georgia,serif;
+--sl:#F7E3C0;--sd:#CB7A45;--hl:#FBE07A;--hd:#E5A93C;--gr:#2B1209;
+--k-book:#A88A62;--k-best:#148A8A;--k-excellent:#3AA3C4;--k-good:#8F8877;--k-inaccuracy:#DDA600;--k-mistake:#F07B22;--k-blunder:#D3262B;--k-forced:#8F8877;--kbt:light-dark(#127878,#4CC9C9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px}
@@ -22,6 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,ui-sans
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 h1,h2,h3{font-weight:750;letter-spacing:-.02em;margin:0}
+h1,h2,.brand,.elo,.accv{font-family:var(--disp);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 0;letter-spacing:-.015em}
 .band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1240px;margin:0 auto}
 .scroll{overflow-x:auto}.scroll a{flex:none}
@@ -29,49 +32,60 @@ h1,h2,h3{font-weight:750;letter-spacing:-.02em;margin:0}
 .san{font-weight:600;white-space:nowrap}
 :focus-visible{outline:3px solid var(--cr);outline-offset:2px}
 [hidden]{display:none!important}
+.start{display:none}.empty .start{display:block}
+.empty #review,.empty #report,.empty #games,.empty #study,.empty #coach,.empty .top nav{display:none}
+.sw2{max-width:1240px;margin:0 auto;display:grid;gap:32px 56px;grid-template-columns:minmax(0,1fr);align-items:center}
+@media(min-width:900px){.sw2{grid-template-columns:minmax(0,min(520px,calc(100vh - 300px))) minmax(0,1fr)}}
+.sb{max-width:520px;width:100%}
+.st2 h1{font-size:clamp(34px,4.4vw,52px);line-height:1.05;margin-bottom:14px}
+.st2 p{margin:0 0 20px;max-width:52ch;color:var(--mu);font-size:17px}
+.gets{list-style:none;padding:0;margin:0 0 26px;display:grid;gap:12px;max-width:52ch}
+.gets li{padding-left:28px;position:relative}
+.gets li::before{content:'';position:absolute;left:0;top:.3em;width:16px;height:16px;border-radius:50%;background:var(--orange);box-shadow:inset 0 0 0 4px var(--mustard),inset 0 0 0 6px var(--brown)}
+.st2 .row{display:flex;flex-wrap:wrap;gap:10px}
 
-claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--co);color:#fff;min-height:62px;padding:8px max(5vw,16px)}
+claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--brown);color:var(--cream);min-height:62px;padding:8px max(5vw,16px)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:780;font-size:21px;letter-spacing:-.02em;text-decoration:none;flex:none}
 .brand svg{width:30px;height:30px}
 .top nav{display:flex;gap:2px}
 .top nav a{text-decoration:none;padding:9px 12px;border-radius:999px;font-weight:560;font-size:15px;opacity:.9}
-.top nav a:hover{background:rgba(255,255,255,.14);opacity:1}
+.top nav a:hover{background:rgba(255,241,218,.14);opacity:1}
 .grow{flex:1}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;font-weight:620;cursor:pointer;background:var(--sf2);color:var(--ink);text-decoration:none;white-space:nowrap;font-size:15px}
 .btn svg{width:18px;height:18px}
-.btn.w{background:#fff;color:#1426A8}
-.btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
-.btn.p{background:var(--co);color:#fff}
+.btn.w{background:var(--mustard);color:var(--brown)}
+.btn.o{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.p,.drop .btn.w{background:var(--pri);color:var(--prit)}
 .btn:disabled{opacity:.5;cursor:default}
 @media(max-width:700px){.top nav{display:none}.drop{padding-bottom:16px}.dz{padding:12px;gap:10px}.dz .ic,.dz .tx span{display:none}.dz .tx b{font-size:16px}.dz .act{gap:8px}.dz .btn{padding:0 14px}.sel>span{display:none}.status{margin-top:10px;padding:10px 12px}}
 
-.drop{background:var(--co);color:#fff;padding-top:6px;padding-bottom:26px}
-.dz{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;border:2px dashed rgba(255,255,255,.5);border-radius:22px;padding:14px 16px;transition:background .15s,border-color .15s}
-.dz.over{background:rgba(255,255,255,.14);border-color:#fff}
-.dz .ic{width:50px;height:50px;flex:none;border-radius:15px;background:rgba(255,255,255,.16);display:grid;place-items:center}
+.drop{background:var(--orange) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cdefs%3E%3Cg id='t'%3E%3Ccircle r='58' fill='%235A1E0E'/%3E%3Ccircle r='47' fill='%23E2582B'/%3E%3Ccircle r='36' fill='%23F2A13A'/%3E%3Ccircle r='25' fill='%235A1E0E'/%3E%3Ccircle r='14' fill='%23F9D9A6'/%3E%3C/g%3E%3C/defs%3E%3Crect width='120' height='120' fill='%23F9D9A6'/%3E%3Cuse href='%23t' x='0' y='0'/%3E%3Cuse href='%23t' x='120' y='0'/%3E%3Cuse href='%23t' x='-60' y='60'/%3E%3Cuse href='%23t' x='60' y='60'/%3E%3Cuse href='%23t' x='180' y='60'/%3E%3Cuse href='%23t' x='0' y='120'/%3E%3Cuse href='%23t' x='120' y='120'/%3E%3C/svg%3E") 0 0/120px 120px;color:var(--ink);padding-top:28px;padding-bottom:30px}
+.dz,.status,.txtf{background:var(--sf);border:3px solid var(--edge);border-radius:22px;box-shadow:6px 6px 0 var(--edge)}
+.dz{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;padding:14px 16px;transition:background .15s}
+.dz.over{background:var(--pe)}
+.dz .ic{width:50px;height:50px;flex:none;border-radius:15px;background:var(--pe);color:var(--cot);display:grid;place-items:center}
 .dz .ic svg{width:26px;height:26px}
 .dz .tx{flex:1 1 260px}
 .dz .tx b{display:block;font-size:18px;line-height:1.25;font-weight:680}
-.dz .tx span{opacity:.86;font-size:15px}
+.dz .tx span{color:var(--mu);font-size:15px}
 .dz .act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sel{display:inline-flex;align-items:center;gap:8px;font-size:15px}
-.sel select{min-height:44px;border-radius:999px;border:0;padding:0 12px;background:rgba(255,255,255,.18);color:#fff;font-size:16px;font-weight:600}
-.sel select option{color:#111;background:#fff}
-.status{display:flex;align-items:center;gap:14px;margin-top:14px;background:rgba(6,12,60,.28);border-radius:18px;padding:12px 14px}
+.sel select{min-height:44px;border-radius:999px;border:0;padding:0 12px;background:var(--sf2);color:var(--ink);font-size:16px;font-weight:600}
+.status{display:flex;align-items:center;gap:14px;margin-top:16px;padding:12px 14px}
 .status img{width:54px;height:54px;object-fit:cover;object-position:top;border-radius:10px;flex:none;background:#fff}
 .status .st{flex:1}
 .status b{display:block;font-weight:680}
-.status span{font-size:15px;opacity:.88}
-.status[data-k=error]{background:rgba(255,84,50,.3)}
-.prog{height:6px;border-radius:9px;background:rgba(255,255,255,.22);margin-top:8px;overflow:hidden}
-.prog i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .3s}
+.status span{font-size:15px;color:var(--mu)}
+.status[data-k=error]{background:light-dark(#FDE3D6,#4A1C12)}
+.prog{height:8px;border-radius:9px;background:var(--sf2);margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--orange);border-radius:9px;transition:width .3s}
 .prog.ind i{width:32%;animation:ind 1.3s ease-in-out infinite}
 @keyframes ind{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
-.txtf{margin-top:14px;display:grid;gap:10px}
+.txtf{margin-top:16px;display:grid;gap:10px;padding:16px}
 .txtf label{font-weight:650}
-.txtf textarea{width:100%;font:16px/1.5 "Geist Mono",monospace;border-radius:16px;border:0;padding:12px 14px;background:#fff;color:#111;resize:vertical}
+.txtf textarea{width:100%;font:16px/1.5 "Geist Mono",monospace;border-radius:16px;border:2px solid var(--ln);padding:12px 14px;background:var(--bg);color:var(--ink);resize:vertical}
 .txtf .row{display:flex;flex-wrap:wrap;gap:10px}
-.err{color:#FFE3DC;font-weight:560;margin:0}
+.err{color:light-dark(#B3261E,#FF8A7A);font-weight:560;margin:0}
 
 .rev{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 32px;max-width:1240px;margin:0 auto}
 @media(min-width:980px){.rev{grid-template-columns:minmax(0,min(620px,calc(100vh - 330px),52%)) minmax(0,1fr);align-items:start}}
@@ -79,20 +93,20 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .bcol{display:grid;gap:10px}
 .player{display:flex;align-items:center;gap:10px;font-weight:650;min-height:34px;padding-left:24px}
 .player .sw{width:20px;height:20px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 1.5px var(--ln)}
-.player .sw.w{background:#fff}.player .sw.b{background:#15171E}
+.player .sw.w{background:#FFF8EC}.player .sw.b{background:#2B1209}
 .player .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.player .you{font-size:13px;font-weight:650;background:var(--co);color:#fff;border-radius:999px;padding:2px 9px;flex:none}
+.player .you{font-size:13px;font-weight:650;background:var(--pri);color:var(--prit);border-radius:999px;padding:2px 9px;flex:none}
 .player .adv{font:600 14px "Geist Mono",monospace;color:var(--mu)}
 .player .meta{margin-left:auto;color:var(--mu);font-weight:520;font-size:14px;white-space:nowrap}
 .bw{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px}
 .evb{position:relative;border-radius:8px;overflow:hidden;background:var(--gr);display:flex;flex-direction:column-reverse}
 .evb.fl{flex-direction:column}
-.evb i{display:block;background:#F4F5FA;height:50%;transition:height .4s ease}
-.board{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;box-shadow:0 22px 44px -28px rgba(20,32,140,.6)}
+.evb i{display:block;background:#FFF1DA;height:50%;transition:height .4s ease}
+.board{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y;box-shadow:6px 6px 0 var(--edge);border:3px solid var(--edge)}
 .sqs{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
 .sq{position:relative;background:var(--sl)}.sq.d{background:var(--sd)}.sq.h{background:var(--hl)}.sq.d.h{background:var(--hd)}
 .sq span{position:absolute;font:650 clamp(9px,1.3vw,12px)/1 "Geist Mono",monospace;color:var(--sd)}
-.sq.d span{color:var(--sl)}.sq.h span{color:#9A8A3A}
+.sq.d span{color:var(--sl)}.sq.h span{color:#9A6A1A}
 .sq .r{left:4px;top:4px}.sq .f{right:4px;bottom:3px}
 .pcs,.ovl{position:absolute;inset:0;pointer-events:none}
 .ovl{width:100%;height:100%;z-index:2}
@@ -104,9 +118,9 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .ib{width:44px;height:44px;border-radius:13px;border:0;background:var(--sf2);display:grid;place-items:center;cursor:pointer;color:var(--ink);flex:none}
 .ib:hover{background:var(--pe)}
 .ib svg{width:20px;height:20px}
-.nav input{flex:1 1 120px;accent-color:var(--co);height:44px;margin:0}
+.nav input{flex:1 1 120px;accent-color:var(--cr);height:44px;margin:0}
 .k-book{background:var(--k-book)}.k-best{background:var(--k-best)}.k-excellent{background:var(--k-excellent)}.k-good{background:var(--k-good)}.k-inaccuracy{background:var(--k-inaccuracy)}.k-mistake{background:var(--k-mistake)}.k-blunder{background:var(--k-blunder)}.k-forced{background:var(--k-forced)}
-.t-book{color:var(--k-book)}.t-best{color:var(--cot)}.t-excellent{color:var(--k-excellent)}.t-good{color:var(--k-good)}.t-inaccuracy{color:var(--k-inaccuracy)}.t-mistake{color:var(--k-mistake)}.t-blunder{color:var(--k-blunder)}.t-forced{color:var(--k-good)}
+.t-book{color:var(--k-book)}.t-best{color:var(--kbt)}.t-excellent{color:var(--k-excellent)}.t-good{color:var(--k-good)}.t-inaccuracy{color:var(--k-inaccuracy)}.t-mistake{color:var(--k-mistake)}.t-blunder{color:var(--k-blunder)}.t-forced{color:var(--k-good)}
 
 .pan{display:grid;gap:16px}
 .gh{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px}
@@ -128,14 +142,14 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .line{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .chip{min-height:40px;padding:0 12px;border-radius:11px;border:0;background:var(--sf2);font:600 15px "Geist Mono",monospace;cursor:pointer;white-space:nowrap}
 .chip:hover{background:var(--pe)}
-.chip.b{background:var(--co);color:#fff}
+.chip.b{background:var(--pri);color:var(--prit)}
 .chip.on{box-shadow:inset 0 0 0 2px var(--cr)}
 .acts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .lk{color:var(--cot);font-weight:620;font-size:15px}
 .ai{margin:0;padding:12px 14px;border-radius:14px;background:var(--pe);max-width:72ch}
 .pvb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--pe);border-radius:14px;padding:8px 8px 8px 14px;font-weight:600}
 .pvb span{flex:1}
-.spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ln);border-top-color:var(--co);animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:6px}
+.spin{display:inline-block;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ln);border-top-color:var(--cr);animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 .gr{background:var(--gr);border-radius:16px;overflow:hidden;height:92px;cursor:pointer}
 .gr svg{display:block;width:100%;height:100%}
@@ -145,34 +159,34 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .mn{color:var(--mu);font:500 14px "Geist Mono",monospace;text-align:right;padding-right:4px}
 .mv{display:flex;align-items:center;gap:6px;min-height:42px;padding:0 10px;border-radius:11px;border:0;background:transparent;cursor:pointer;font-weight:650;font-size:16px;text-align:left}
 .mv:hover{background:var(--sf2)}
-.mv.cur{background:var(--co);color:#fff}
+.mv.cur{background:var(--pri);color:var(--prit)}
 .fig{width:21px;height:21px;background-size:100% 100%;display:inline-block;vertical-align:-5px;flex:none}
 .mv .s{white-space:nowrap}
 .dot{width:9px;height:9px;border-radius:50%;margin-left:auto;flex:none}
 .sym{margin-left:auto;font-weight:820;font-size:14px;letter-spacing:-.04em}
-.mv.cur .sym{color:#fff}
-.mv.cur .dot{box-shadow:0 0 0 2px #fff}
+.mv.cur .sym{color:var(--prit)}
+.mv.cur .dot{box-shadow:0 0 0 2px var(--prit)}
 .tm{display:grid;gap:3px;font:500 13px/1 "Geist Mono",monospace;color:var(--mu)}
 .tm div{display:flex;align-items:center;gap:5px;justify-content:flex-end}
 .tm i{height:6px;border-radius:3px;background:currentColor;opacity:.45;flex:none}
 .res{padding:8px 14px;color:var(--mu);font-weight:650}
 
-.rep{background:var(--co);color:#fff}
+.rep{background:var(--brown);color:var(--cream)}
 .rg{max-width:1240px;margin:0 auto;display:grid;gap:32px 48px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.rg{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
 .rh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;max-width:1240px;margin:0 auto 22px}
 .rh h2{font-size:clamp(28px,3.4vw,44px);line-height:1.05}
-.seg{display:inline-flex;background:rgba(255,255,255,.16);border-radius:999px;padding:4px;gap:2px}
-.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:#fff;font-weight:620;cursor:pointer}
-.seg button[aria-pressed=true]{background:#fff;color:#1426A8}
-.elo{font-size:clamp(84px,13vw,168px);font-weight:800;line-height:.88;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;background:rgba(255,241,218,.14);border-radius:999px;padding:4px;gap:2px}
+.seg button{min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--cream);font-weight:620;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--mustard);color:var(--brown)}
+.elo{font-size:clamp(84px,13vw,168px);line-height:.9;color:var(--mustard);font-variant-numeric:tabular-nums}
 .eloR{font-size:clamp(20px,2.2vw,26px);font-weight:650;margin-top:12px}
 .rep p{margin:12px 0 0;max-width:60ch;opacity:.92}
 .acc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px}
 .accv{font-size:clamp(44px,6vw,72px);font-weight:780;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .accl{font-weight:620;opacity:.9;margin-bottom:6px}
-.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;background:#fff;border-radius:9px}
+.bar{height:8px;border-radius:9px;background:rgba(255,241,218,.2);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--mustard);border-radius:9px}
 .accs{font-size:14px;opacity:.85;margin-top:8px}
 .phs{display:grid;gap:10px;margin-top:26px}
 .ph{display:grid;grid-template-columns:118px minmax(0,1fr) 52px;gap:12px;align-items:center;font-size:15px}
@@ -225,15 +239,16 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .mom b{font-weight:680}
 .mom span{color:var(--mu)}
 .note{color:var(--mu);font-size:14px}
-.foot{background:var(--gr);color:#C9CDDA;font-size:14px}
+.foot{background:var(--gr);color:#E8CFB0;font-size:14px}
 .foot p{max-width:1240px;margin:0 auto 6px}
-.foot a{color:#fff}
+.foot a{color:var(--cream)}
+@media(max-width:700px){.dz .ic{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <claude-header class="top">
-  <a class="brand" href="#review" aria-label="Debrief home"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#fff"/><rect x="5" y="5" width="10" height="10" rx="2" fill="#2A43EC"/><rect x="15" y="15" width="10" height="10" rx="2" fill="#FF5432"/><rect x="15" y="5" width="10" height="10" rx="2" fill="#8C9BF3"/><rect x="5" y="15" width="10" height="10" rx="2" fill="#8C9BF3"/></svg>Debrief</a>
+  <a class="brand" href="#review" aria-label="Debrief home"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="15" fill="#F2A13A"/><circle cx="15" cy="15" r="11" fill="#E2582B"/><circle cx="15" cy="15" r="7" fill="#5A1E0E"/><circle cx="15" cy="15" r="3.5" fill="#FFF1DA"/></svg>Debrief</a>
   <nav class="scroll" aria-label="Sections"><a href="#review">Review</a><a href="#report">Rating</a><a href="#games">Breakdown</a><a href="#study">Study plan</a><a href="#coach">Coach</a></nav>
   <span class="grow"></span>
   <button class="btn w" id="newBtn" type="button">New game</button>
@@ -243,9 +258,9 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
   <div class="wrap">
     <div class="dz" id="dz">
       <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div>
-      <div class="tx"><b>Paste a screenshot of your chess.com move list</b><span id="dzSub">Press Cmd+V or Ctrl+V anywhere, drop an image here, or choose a file.</span></div>
+      <div class="tx"><b id="dzTitle">Paste a screenshot of your chess.com move list</b><span id="dzSub">Press Cmd+V or Ctrl+V anywhere, drop an image here, or choose a file.</span></div>
       <div class="act">
-        <label class="btn w" for="file">Choose image</label>
+        <label class="btn w" for="file" id="dzShot">Choose image</label>
         <input type="file" id="file" accept="image/*" hidden>
         <button class="btn o" id="textBtn" type="button">Type or paste moves</button>
         <label class="sel" for="depth"><span>Engine</span>
@@ -264,6 +279,23 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
       <p class="err" id="txtErr" hidden></p>
       <div class="row"><button class="btn w" type="submit">Analyse</button><button class="btn o" type="button" id="txtX">Cancel</button></div>
     </form>
+  </div>
+</section>
+
+<section class="band start" id="start" aria-label="Start">
+  <div class="sw2">
+    <div class="board sb" id="startBoard" aria-hidden="true"><div class="sqs"></div><div class="pcs"></div></div>
+    <div class="st2">
+      <h1>Review your chess.com game</h1>
+      <p id="startNote">Paste a screenshot of your move list. Claude reads the moves, then Stockfish grades every one in your browser. Nothing is graded until you add a game.</p>
+      <ul class="gets">
+        <li><b>Every move graded</b> from Best to Blunder, with the reason why.</li>
+        <li><b>The best move</b> drawn on the board, with the engine's line to step through.</li>
+        <li><b>A rating guess</b> based on how accurately you played.</li>
+        <li><b>A study plan</b> with openings and skills to work on next.</li>
+      </ul>
+      <div class="row"><label class="btn p" for="file" id="startShot">Choose a screenshot</label><button class="btn" type="button" data-act="text" id="startText">Type or paste moves</button></div>
+    </div>
   </div>
 </section>
 
@@ -358,10 +390,6 @@ const ORDER=['book','best','excellent','good','inaccuracy','mistake','blunder','
 const BAD=['inaccuracy','mistake','blunder'];
 const sym=c=>ICON[CL[c][1]]||esc(CL[c][1]);
 
-const EXAMPLE={
- sans:'e4 e5 Nf3 Nf6 Nxe5 Bc5 Qf3 d6 Nc4 Bg4 Qf4 Nc6 d3 Nd4 Qd2 O-O e5 dxe5 Nxe5 b6 Nxg4 Nxg4 Be2 Qe8 O-O Nf6 Re1 Qe7 Bf1 Bb4 Rxe7 Bxd2 Bxd2 Nxc2 Nc3 Nxa1 Nd1 Rae8 Rxe8 Rxe8 d4 Ne4 Nc3 Nxd2 g3 Nxf1'.split(' '),
- times:[0.8,1.5,1.1,0.9,1.7,1.4,8.9,12.3,12.9,4.7,10.2,8.4,3.4,2.6,20.2,11.3,4.9,10.6,4.7,20.4,19.9,8.3,1.4,3.2,41.5,19.4,6.5,3.2,15.3,7.5,7.2,1.4,0.1,3.9,27.5,2.3,7.9,9.7,12.5,2.9,5.8,5.2,13.9,4.9,9.8,3.2],
- result:'0-1',label:'The game from your screenshot',side:'w'};
 
 const OPEN=[
 ['B00',"King's Pawn Opening",'e4e5','e4'],['A40',"Queen's Pawn Opening",'qp','d4'],['A10','English Opening','english','c4'],['A04','Reti Opening','reti','Nf3'],['A02',"Bird's Opening",'bird','f4'],
@@ -661,8 +689,7 @@ function computeReport(){
 
 /* ---------- state io ---------- */
 function snap(){if(!G)return {};return {v:1,sans:G.sans,times:G.times,result:G.result,white:G.white,black:G.black,wr:G.wr,br:G.br,label:G.label,side:G.side,evals:G.evals.map(e=>e||null),depth:G.depth,coach:G.coach,ai:G.ai,ply}}
-function save(){try{localStorage.setItem(LS,JSON.stringify(snap()))}catch(e){}}
-function loadSaved(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');return d&&d.v===1&&Array.isArray(d.sans)&&d.sans.length?d:null}catch(e){return null}}
+function save(){}
 
 /* ---------- status ---------- */
 function status(kind,title,text,frac){const el=$('#status');if(kind==='hide'){el.hidden=true;return}
@@ -670,7 +697,7 @@ function status(kind,title,text,frac){const el=$('#status');if(kind==='hide'){el
  const p=$('#prog');p.hidden=kind==='error'||kind==='done';p.classList.toggle('ind',frac==null);$('#progI').style.width=frac==null?'':Math.round(frac*100)+'%';
  const b=$('#stop'),inc=G&&G.evals.filter(Boolean).length<G.fens.length;
  if(kind==='run'||kind==='read'||kind==='engine'){b.hidden=false;b.dataset.m='stop';b.textContent='Stop'}
- else if(kind==='error'&&inc){b.hidden=false;b.dataset.m='resume';b.textContent='Resume analysis'}else b.hidden=true}
+ else if(kind==='error'&&inc){b.hidden=false;b.dataset.m='resume';b.textContent='Resume grading'}else b.hidden=true}
 function setThumb(file){const t=$('#thumb');if(!file){t.hidden=true;return}try{t.src=URL.createObjectURL(file);t.hidden=false}catch(e){t.hidden=true}}
 
 /* ---------- board ---------- */
@@ -689,8 +716,8 @@ function drawBoard(anim){
  $('#pcs').innerHTML=pc;
  if(anim&&last&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const el=$(`#pcs .pc[data-s="${last.to}"]`);if(el){const [fx,fy]=xy(last.from),[tx,ty]=xy(last.to);el.style.transform=`translate(${fx*100}%,${fy*100}%)`;void el.offsetWidth;el.classList.add('slide');el.style.transform=`translate(${tx*100}%,${ty*100}%)`}}
  let ar='';
- if(an&&!preview){if(an.bestU&&!['best','book','forced'].includes(an.cls))ar+=arrow(an.bestU.slice(0,2),an.bestU.slice(2,4),'#1B2FC4',.88);
-  if(BAD.includes(an.cls)&&an.refLine[0])ar+=arrow(an.refLine[0].from,an.refLine[0].to,'#FF5432',.9)}
+ if(an&&!preview){if(an.bestU&&!['best','book','forced'].includes(an.cls))ar+=arrow(an.bestU.slice(0,2),an.bestU.slice(2,4),'#0F7272',.9);
+  if(BAD.includes(an.cls)&&an.refLine[0])ar+=arrow(an.refLine[0].from,an.refLine[0].to,'#C0161E',.9)}
  $('#ovl').innerHTML=ar;
  const e=preview?null:G.evals[ply];const ev=$('#evb');ev.classList.toggle('fl',flip);
  $('#evf').style.height=(e?wp(toCp(e)):50)+'%';ev.title='Evaluation '+fmtE(e)}
@@ -757,9 +784,9 @@ function drawGraph(){
  const svg=$('#graph');if(!G)return;const W=svg.clientWidth||600,H=svg.clientHeight||92,N=G.fens.length-1;
  const X=k=>N?6+(k/N)*(W-12):W/2,Y=v=>4+(1-v/100)*(H-8);const pts=[];
  for(let k=0;k<=N;k++){const e=G.evals[k];if(!e)break;pts.push([X(k),Y(wp(toCp(e)))])}
- let h=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#454B63" stroke-width="1"/>`;
- if(pts.length>1)h+=`<path d="M${pts[0][0].toFixed(1)},${H} ${pts.map(p=>'L'+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')} L${pts[pts.length-1][0].toFixed(1)},${H} Z" fill="#F1F3FA"/>`;
- h+=`<line x1="${X(preview?preview.k:ply).toFixed(1)}" x2="${X(preview?preview.k:ply).toFixed(1)}" y1="0" y2="${H}" stroke="#FF5432" stroke-width="2"/>`;
+ let h=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#6A4130" stroke-width="1"/>`;
+ if(pts.length>1)h+=`<path d="M${pts[0][0].toFixed(1)},${H} ${pts.map(p=>'L'+p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')} L${pts[pts.length-1][0].toFixed(1)},${H} Z" fill="#FFF1DA"/>`;
+ h+=`<line x1="${X(preview?preview.k:ply).toFixed(1)}" x2="${X(preview?preview.k:ply).toFixed(1)}" y1="0" y2="${H}" stroke="#F2A13A" stroke-width="2.5"/>`;
  for(let k=1;k<pts.length;k++){const a=G.an[k];if(a&&BAD.includes(a.cls))h+=`<circle cx="${pts[k][0].toFixed(1)}" cy="${pts[k][1].toFixed(1)}" r="${a.cls==='inaccuracy'?3.5:5}" fill="var(--k-${a.cls})" stroke="${a.cls==='inaccuracy'?'none':'#fff'}" stroke-width="1.5"/>`}
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=h}
 const graphRO=new ResizeObserver(()=>drawGraph());graphRO.observe($('#graph'));
@@ -835,8 +862,11 @@ function renderStudy(){
  $('#studyOut').innerHTML=h+'</div>'}
 
 /* ---------- Claude ---------- */
-let samplerP=null,hasClaude=null;
-function getSampler(){if(!samplerP){samplerP=(window.claude&&window.claude.use?Promise.race([window.claude.use('sample'),new Promise(r=>setTimeout(()=>r(null),25000))]):Promise.resolve(null)).catch(()=>null);samplerP.then(s=>{if(!s)samplerP=null})}return samplerP}
+let claudeP=null,hasClaude=null;
+const inClaude=()=>!!(window.claude&&typeof window.claude.use==='function');
+function getSampler(ms){if(!inClaude())return Promise.resolve(null);if(!claudeP)claudeP=Promise.resolve().then(()=>window.claude.use('sample')).catch(()=>null);
+ return Promise.race([claudeP,new Promise(r=>setTimeout(()=>r(null),ms||90000))])}
+const PGN_HINT='On chess.com, open the game, press Share, choose PGN and copy it, then paste it here.';
 async function askJSON(s,prompt,opts){
  if(typeof s.json==='function'){try{return await s.json(prompt,opts)}catch(e){if(e&&(e.code==='not_granted'||e.code==='rate_limited'))throw e}}
  const r=await s(prompt,opts);const m=String(r&&r.text||'').match(/\{[\s\S]*\}/);if(!m)throw {code:'parse',message:'Claude did not return the expected format.'};return JSON.parse(m[0])}
@@ -866,11 +896,14 @@ function shrink(file){return new Promise(res=>{if(file.size<3500000){res(file);r
 async function importImage(file){
  if(!file||!/^image\//.test(file.type))return;
  stopAll();closeText();setThumb(file);
+ const id=++runId;
+ if(!inClaude()){status('error','Screenshots can only be read inside Claude','Reading a screenshot needs Claude, which this copy of the page does not have. Open the page in Claude to use screenshots, or paste the moves here. '+PGN_HINT);openText('');return}
+ status('read','Connecting to Claude','This can take a few seconds the first time.',null);
+ const s=await getSampler(90000);if(id!==runId)return;
+ if(!s){status('error','Claude did not connect','The page asked Claude for help but got no answer. Reload the page and try again, or paste the moves instead. '+PGN_HINT);openText('');return}
  status('read','Reading your moves','Claude is transcribing the move list from your screenshot.',null);
- const id=++runId;const s=await getSampler();if(id!==runId)return;
- if(!s){status('error','Screenshot reading is not available here','This page cannot reach Claude right now. Paste the moves as text instead: on chess.com use Share, then copy the PGN.');openText('');return}
  let lim=null;try{lim=s.limits?await s.limits():null}catch(e){}
- if(lim&&lim.images===false){status('error','Screenshot reading is not available here','Image input is switched off for this page. Paste the moves as text instead.');openText('');return}
+ if(lim&&lim.images===false){status('error','Claude cannot read images on this page','Image input is switched off here. Paste the moves instead. '+PGN_HINT);openText('');return}
  const img=await shrink(file);let data;
  try{data=await askJSON(s,OCR,{images:[img],modelTier:'complex'})}catch(e){if(id!==runId)return;status('error','Could not read the screenshot',sampleErr(e));return}
  if(id!==runId)return;
@@ -886,8 +919,8 @@ async function importImage(file){
 let pendingMeta=null;
 const toText=sans=>sans.map((s,i)=>(i%2?'':(i/2+1)+'. ')+s).join(' ');
 async function askMove(k){
- const s=await getSampler();const out=$('#aiOut');
- if(!s){if(out){out.hidden=false;out.textContent='Claude is not available on this page right now.'}return}
+ const s=await getSampler(60000);const out=$('#aiOut');
+ if(!s){if(out){out.hidden=false;out.textContent='Explaining moves needs Claude, and this copy of the page cannot reach it.'}return}
  const a=G.an[k],m=G.mv[k-1];if(!a)return;
  if(out){out.hidden=false;out.innerHTML='<span class="spin"></span>Thinking about this move...'}
  const p=`You are a friendly, honest chess coach. Explain one move to a club player in 2 to 4 short sentences. UK English, plain words, no em dashes.
@@ -907,8 +940,8 @@ function digest(){const L=[];for(let k=1;k<G.fens.length;k++){const m=G.mv[k-1],
  if(BAD.includes(a.cls))s+=`; best ${a.bestSan}; best line ${lineTxt(G.fens[k-1],a.bestLine.slice(0,6))}; strongest reply ${lineTxt(G.fens[k],a.refLine.slice(0,5))}; note: ${stripTags(a.text)}`;
  if(G.times&&G.times[k-1]!=null)s+=`; ${G.times[k-1]}s`;L.push(s)}return L.join('\n')}
 async function runCoach(){
- const out=$('#coachOut');const s=await getSampler();
- if(!s){out.innerHTML='<p class="note">Claude is not available on this page right now, so the coach report cannot be written. Everything else above works without it.</p>';return}
+ const out=$('#coachOut');out.innerHTML='<p><span class="spin"></span>Connecting to Claude...</p>';const s=await getSampler(60000);
+ if(!s){out.innerHTML='<p class="note">The coach report needs Claude, and this copy of the page cannot reach it. Everything else above works without it.</p>';return}
  out.innerHTML='<p><span class="spin"></span>Writing your coach report. This takes about 20 seconds.</p>';
  const side=G.side==='w'?'White':'Black',{me,op,est,lo,hi}=REP;
  const p=`You are an encouraging but honest chess coach writing a short post-game report for a club player.
@@ -928,7 +961,7 @@ Use the [ply N] numbers for moments. Give 2 to 4 moments and 3 or 4 study items.
  catch(e){out.innerHTML=`<p class="note">${esc(sampleErr(e))}</p><button class="btn p" type="button" data-act="coach">Try again</button>`}}
 function renderCoach(){
  const out=$('#coachOut'),c=G.coach;const done=REP&&G.evals.filter(Boolean).length===G.fens.length;
- if(!c||c.side!==G.side){out.innerHTML=hasClaude===false?'<p class="note">Claude is not reachable from this page right now, so the coach report is unavailable. Everything above works without it.</p>':done?`<button class="btn p" type="button" data-act="coach">Write my coach report</button>`:'<p class="note"><span class="spin"></span>Available once the engine has finished.</p>';return}
+ if(!c||c.side!==G.side){out.innerHTML=hasClaude===false?'<p class="note">The coach report needs Claude, which only works when this page is opened in Claude. Everything else above works without it.</p>':done?`<button class="btn p" type="button" data-act="coach">Write my coach report</button>`:'<p class="note"><span class="spin"></span>Available once the engine has finished.</p>';return}
  out.innerHTML=`<p class="cv"></p><p class="cs"></p><div class="mom">${c.moments.map((m,i)=>`<button type="button" data-k="${m.ply}"><span class="mk">${esc(moveLabel(m.ply-1)+(G.mv[m.ply-1]?G.mv[m.ply-1].san:''))}</span><b>${esc(m.title)}</b><span>${esc(m.lesson)}</span></button>`).join('')}</div>
  <div class="cards">${c.study.map(x=>`<article class="card"><h4>${esc(x.topic)}</h4><p class="why">${esc(x.why)}</p><p>${esc(x.drill)}</p></article>`).join('')}</div>
  ${c.opening?`<div class="ocard"><h3>On your opening</h3><p>${esc(c.opening)}</p></div>`:''}
@@ -939,6 +972,7 @@ function renderCoach(){
 function stopAll(){runId++;Engine.stop();stopAuto()}
 function stopAuto(){if(autoT){clearInterval(autoT);autoT=null;$('#bPlay').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';$('#bPlay').setAttribute('aria-label','Play through moves')}}
 function startGame(g,opts){
+ document.body.classList.remove('empty');
  stopAll();G=g;ply=Math.min(opts&&opts.ply||0,G.fens.length-1);flip=G.side==='b';preview=null;REP=null;
  for(let k=1;k<G.fens.length;k++)analysePly(G,k);
  if(G.evals.filter(Boolean).length===G.fens.length)computeReport();
@@ -974,7 +1008,7 @@ function pgn(){const h=[['Event','Chess game debrief'],['White',G.white||'White'
 document.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-pv],[data-act]');if(!t)return;
  if(t.dataset.pv){const [k,i]=t.dataset.pv.split(':').map(Number);const a=G.an[k];if(!a)return;stopAuto();preview={k,i,line:a.bestLine};drawBoard(true);card();markCurrent();drawGraph();return}
  if(t.dataset.k){const k=+t.dataset.k;go(k,false);if(!t.closest('#ml')&&!t.closest('#mc'))$('#review').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
- const act=t.dataset.act;if(act==='back'){preview=null;go(ply,false)}else if(act==='ask')askMove(ply);else if(act==='coach')runCoach()});
+ const act=t.dataset.act;if(act==='back'){preview=null;go(ply,false)}else if(act==='ask')askMove(ply);else if(act==='coach')runCoach();else if(act==='text'){pendingMeta=null;openText(G?toText(G.sans):'');$('#drop').scrollIntoView({behavior:'smooth'})}});
 function step(d){if(!G)return;if(preview){const n=preview.i+d;if(n<0){preview=null;go(ply,false);return}if(n>=preview.line.length)return;preview.i=n;drawBoard(d>0);card();return}go(ply+d,d>0)}
 $('#bStart').onclick=()=>{stopAuto();go(0)};$('#bPrev').onclick=()=>{stopAuto();step(-1)};$('#bNext').onclick=()=>{stopAuto();step(1)};$('#bEnd').onclick=()=>{stopAuto();go(G.fens.length-1)};
 $('#bFlip').onclick=()=>{flip=!flip;drawBoard(false);players();};
@@ -982,14 +1016,15 @@ $('#bPlay').onclick=()=>{if(autoT){stopAuto();return}if(ply>=G.fens.length-1)go(
 $('#rng').oninput=e=>{stopAuto();go(+e.target.value,false)};
 $('#sideW').onclick=()=>setSide('w');$('#sideB').onclick=()=>setSide('b');
 $('#graph').addEventListener('click',e=>{if(!G)return;const r=e.currentTarget.getBoundingClientRect(),N=G.fens.length-1;stopAuto();go(Math.round(clamp((e.clientX-r.left-6)/(r.width-12),0,1)*N),false)});
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
+document.addEventListener('keydown',e=>{if(!G||e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='ArrowRight'){e.preventDefault();stopAuto();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();stopAuto();step(-1)}
  else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(G.fens.length-1)}
  else if(e.key==='Escape'&&preview){preview=null;go(ply,false)}else if(e.key==='f'){flip=!flip;drawBoard(false);players()}});
 {let acc=0,last=0;$('#board').addEventListener('wheel',e=>{if(!G)return;e.preventDefault();acc+=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX;const now=Date.now();if(Math.abs(acc)>=40&&now-last>70){stopAuto();step(acc>0?1:-1);acc=0;last=now}},{passive:false})}
 {let sx=null,sy=null;const b=$('#board');b.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});b.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){stopAuto();step(dx<0?1:-1)}else if(Math.abs(dx)<6&&Math.abs(dy)<6){const r=b.getBoundingClientRect();stopAuto();step(e.clientX-r.left>r.width/2?1:-1)}})}
 $('#file').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importImage(f)};
-document.addEventListener('paste',e=>{const f=[...((e.clipboardData&&e.clipboardData.files)||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();importImage(f)}});
+document.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;const f=[...(cd.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();importImage(f);return}
+ if(e.target.closest&&e.target.closest('input,textarea,select'))return;const t=cd.getData('text/plain');if(t&&parseText(t).sans.length>=2){e.preventDefault();pendingMeta=null;openText(t.trim());$('#drop').scrollIntoView({behavior:'smooth'})}});
 {const dz=$('#dz');let n=0;document.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){n++;dz.classList.add('over')}});document.addEventListener('dragleave',()=>{n=Math.max(0,n-1);if(!n)dz.classList.remove('over')});document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});document.addEventListener('drop',e=>{const f=e.dataTransfer&&[...e.dataTransfer.files].find(x=>/^image\//.test(x.type));n=0;dz.classList.remove('over');if(f){e.preventDefault();importImage(f)}})}
 $('#textBtn').onclick=()=>{pendingMeta=null;openText(G?toText(G.sans):'')};
 $('#txtX').onclick=closeText;
@@ -1005,11 +1040,21 @@ $('#depth').onchange=e=>{const d=+e.target.value;depth=d;try{localStorage.setIte
  if(G&&G.depth!==d){G.depth=d;G.evals=[];G.an=[];G.coach=null;REP=null;stopAll();renderAll(false);runAnalysis(false)}};
 
 /* ---------- boot ---------- */
+function startBoard(){const sb=$('#startBoard'),map=boardMap('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');let q='',pc='';
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++)q+=`<div class="sq${(f+7-r)%2===0?' d':''}"></div>`;
+ for(const s in map)pc+=`<i class="pc ${map[s].c}${map[s].t.toUpperCase()}" style="transform:translate(${(s.charCodeAt(0)-97)*100}%,${(8-s[1])*100}%)"></i>`;
+ sb.querySelector('.sqs').innerHTML=q;sb.querySelector('.pcs').innerHTML=pc}
 function start(data){
- const d=data&&Array.isArray(data.sans)&&data.sans.length?data:loadSaved();
- let g=d?makeGame(d.sans,d):null;if(!g||g.error)g=makeGame(EXAMPLE.sans,Object.assign({},EXAMPLE,{depth}));
- startGame(g,{ply:d&&!g.error?(+d.ply||0):0,coach:false});
- getSampler().then(s=>{hasClaude=!!s;if(!s){$('#dzSub').textContent='Screenshot reading needs Claude, which is not reachable here. You can still type or paste the moves.'}if(G&&!preview){card();renderCoach()}})}
+ try{localStorage.removeItem(LS)}catch(e){}
+ startBoard();
+ const g=data&&Array.isArray(data.sans)&&data.sans.length?makeGame(data.sans,data):null;
+ if(g&&!g.error)startGame(g,{ply:+data.ply||0,coach:false});else document.body.classList.add('empty');
+ const noClaude=()=>{hasClaude=false;$('#dzTitle').textContent='Paste your moves or PGN';$('#dzSub').textContent='Screenshot reading only works when this page is opened in Claude. '+PGN_HINT;
+  $('#dzShot').hidden=true;$('#textBtn').className='btn w';
+  $('#startNote').textContent='Paste the moves or a PGN of your game and Stockfish grades every move in your browser. Screenshot reading only works when this page is opened in Claude. Nothing is graded until you add a game.';$('#startShot').hidden=true;$('#startText').classList.add('p');
+  if(G&&!preview){card();renderCoach()}};
+ const probe=()=>getSampler(90000).then(s=>{if(s){hasClaude=true;if(G&&!preview){card();renderCoach()}}else noClaude()});
+ if(inClaude())probe();else setTimeout(()=>{inClaude()?probe():noClaude()},1500)}
 if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>snap());
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(start);else start(window.claude&&window.claude.hot&&window.claude.hot.data||{});
 }
