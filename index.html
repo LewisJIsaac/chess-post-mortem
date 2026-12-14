@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chess game debrief</title>
+<title>Chess post-mortem</title>
 <meta name="claude:search" content="A chess game review tool. Paste a chess.com game link or a screenshot of the move list and it loads the moves, replays them on a board you can step through, grades every move with the Stockfish engine and shows the best move. It also estimates your rating from the game and suggests openings and skills to study. Retro 1970s look with an orange, mustard and brown ring pattern, cream panels and a cream and terracotta board, like a post-game review or analysis board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -371,12 +371,14 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .rc b{display:block;font:800 26px/1.15 var(--disp)}
 @media(max-width:600px){.gm{grid-template-columns:auto minmax(0,1fr);gap:4px 12px}.gmeta{grid-column:2;text-align:left}.gmeta span{display:inline}.gmeta span+span::before{content:", "}}
 @media(max-width:700px){.vsw a{padding:0 11px}.web .brand{font-size:0;gap:0}.fld>span{display:none}.fld,.fld input{width:100%}}
+@media(max-width:430px){.brand{font-size:17px;gap:8px}}
+@media(max-width:380px){.brand{font-size:0;gap:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <claude-header class="top">
-  <a class="brand" href="#review" aria-label="Debrief home"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="15" fill="#F2A13A"/><circle cx="15" cy="15" r="11" fill="#E2582B"/><circle cx="15" cy="15" r="7" fill="#5A1E0E"/><circle cx="15" cy="15" r="3.5" fill="#FFF1DA"/></svg>Debrief</a>
+  <a class="brand" href="#review" aria-label="Chess post-mortem home"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="15" fill="#F2A13A"/><circle cx="15" cy="15" r="11" fill="#E2582B"/><circle cx="15" cy="15" r="7" fill="#5A1E0E"/><circle cx="15" cy="15" r="3.5" fill="#FFF1DA"/></svg>Chess post-mortem</a>
   <div class="vsw" role="group" aria-label="View"><a href="#review" data-v="game" aria-current="page">Game</a><a href="#player" data-v="player">Player</a></div>
   <nav class="scroll" aria-label="Sections"><a href="#review">Review</a><a href="#report">Rating</a><a href="#games">Breakdown</a><a href="#study">Study plan</a><a href="#coach">Coach</a></nav>
   <span class="grow"></span>
@@ -1262,7 +1264,7 @@ function setSide(s){if(!G||G.side===s)return;G.side=s;flip=s==='b';preview=null;
 function openText(v,err){closeLink();const f=$('#txtf');f.hidden=false;if(v!=null)$('#txt').value=v;const e=$('#txtErr');
  if(err){e.hidden=false;e.textContent=`${moveLabel(err.i)}${err.tok} is not legal in that position. Legal moves there: ${err.legal.slice(0,16).join(', ')}${err.legal.length>16?' and more':''}.`}else e.hidden=true;$('#txt').focus()}
 function closeText(){$('#txtf').hidden=true;$('#txtErr').hidden=true}
-function pgn(){const h=[['Event','Chess game debrief'],['White',G.white||'White'],['Black',G.black||'Black'],['Result',G.result]];if(G.opening)h.push(['ECO',G.opening.eco],['Opening',G.opening.name]);
+function pgn(){const h=[['Event','Chess post-mortem'],['White',G.white||'White'],['Black',G.black||'Black'],['Result',G.result]];if(G.opening)h.push(['ECO',G.opening.eco],['Opening',G.opening.name]);
  return h.map(x=>`[${x[0]} "${String(x[1]).replace(/"/g,"'")}"]`).join('\n')+'\n\n'+toText(G.sans)+' '+G.result}
 
 /* ---------- events ---------- */

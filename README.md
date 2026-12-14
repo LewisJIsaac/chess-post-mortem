@@ -1,6 +1,6 @@
 # Chess post-mortem
 
-**Debrief** reviews your chess.com games, all in a single HTML page. It has two views:
+**Chess post-mortem** reviews your chess.com games, all in a single HTML page. It has two views:
 
 - **Game review.** Give it one game, as a chess.com link, a screenshot or the moves. It replays the moves on a board, grades every move with Stockfish, explains what went wrong, shows the best move, guesses your rating and builds a study plan.
 - **Player view.** Give it a chess.com username. It lists your recent games, reports the patterns across them and builds a tree of the openings you play, showing what top players do in each position. It also finds the mistakes you keep making and compares you with any opponent.
