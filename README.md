@@ -42,6 +42,7 @@ The page opens empty. Nothing is graded, and the engine isn't even downloaded, u
 | Your games | Enter a chess.com username to see a profile card and your recent games, then pick one to review |
 | Player report | Patterns across all your recent games: rating over time, results, how games end, openings, opponents, tilt, clock habits and accuracy |
 | Opening tree | Step through the moves you actually play, with your score after each one and the games behind it |
+| Top players | See what chess.com's top players play from any position in your tree |
 | Replay | Step through the game with buttons, the keyboard, the mouse wheel or a swipe |
 | Grading | Every move graded from Book and Best down to Blunder, with a plain-English reason |
 | Best move | Blue arrow for the engine's move, red arrow for the reply that punishes yours |
@@ -192,6 +193,16 @@ At each position you see:
 Use the trail of moves at the top, or **Back**, to step back out. **Open in Lichess** opens the position on the Lichess analysis board. The tree follows each game for its first 12 moves and respects the time control filter.
 
 ![The opening tree as Black after 1.e4 c5, with White's replies and your score after each](docs/screenshots/player-openings.png)
+
+### How top players continue
+
+Under your own moves, **Top rapid players** shows what chess.com's best players play from the same position. Press **Load top players' games** once. The page reads the rapid leaderboard, then this month's games of the top four players (and last month's too, if they've played fewer than 40 games this month). It keeps them for the rest of the visit.
+
+At each position it lists their next moves, with the number of games, a won, drawn and lost bar and the score for the side to move, plus three example games that open on chess.com. Their moves are clickable too, so you can follow a top player's line beyond where your own games stop. With the time control filter on **Daily** it uses the daily leaderboard instead.
+
+Rapid is used rather than blitz or bullet because the top blitz and bullet players can play thousands of games a month, which would mean downloading tens of megabytes.
+
+![Top rapid players' replies to 1.e4 c5, with example games](docs/screenshots/player-top.png)
 
 ---
 

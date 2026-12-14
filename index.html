@@ -294,7 +294,11 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .omoves h3,.ogames h3{font-size:22px;margin-bottom:4px}
 .omoves .sub,.ogames .sub{color:var(--mu);margin:0 0 12px;font-size:15px}
 .omv{display:grid;grid-template-columns:5.5em 3em minmax(0,1fr) 3.4em;align-items:center;gap:12px;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:12px;background:var(--sf);box-shadow:inset 0 0 0 1px var(--ln);margin-bottom:6px;cursor:pointer;text-align:left;font-size:15px}
-.omv:hover{background:var(--pe)}.omv b{font:650 16px "Geist Mono",monospace}.omv .on,.omv .v{color:var(--mu);font-variant-numeric:tabular-nums}.omv .v{text-align:right;color:var(--ink);font-weight:650}
+.omv:hover{background:var(--pe)}
+.topb{margin-top:22px;padding-top:18px;border-top:2px solid var(--ln)}
+.topb h3{font-size:20px;margin-bottom:4px}
+.exh{font-size:15px;margin:14px 0 6px;color:var(--mu)}
+.exl{margin:0;padding-left:18px;display:grid;gap:4px}.omv b{font:650 16px "Geist Mono",monospace}.omv .on,.omv .v{color:var(--mu);font-variant-numeric:tabular-nums}.omv .v{text-align:right;color:var(--ink);font-weight:650}
 @media(max-width:760px){.ogrid{grid-template-columns:minmax(0,1fr)}.ob{max-width:300px;margin:0 auto}.obd{text-align:center}.obd .row{justify-content:center}}
 .finds{display:grid;gap:10px;margin:0 0 18px;padding:0;list-style:none}
 .finds li{display:flex;gap:12px;align-items:flex-start;background:var(--sf);border-radius:16px;padding:12px 16px;box-shadow:inset 0 0 0 1px var(--ln);font-size:17px}
@@ -1290,7 +1294,7 @@ $('#depth').onchange=e=>{const d=+e.target.value;depth=d;try{localStorage.setIte
  if(G&&G.depth!==d){G.depth=d;G.evals=[];G.an=[];G.coach=null;REP=null;stopAll();renderAll(false);runAnalysis(false)}};
 
 /* ---------- player ---------- */
-const PL={user:'',prof:null,stats:null,ocol:'w',opath:[],ot:null,games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
+const PL={user:'',prof:null,stats:null,ocol:'w',opath:[],ot:null,top:null,topId:0,games:[],skipped:0,months:3,tab:'games',tc:'all',shown:25,run:0};
 const PTABS=[['games','Games'],['report','Report'],['openings','Openings']];
 const DRAWN=new Set(['agreed','repetition','stalemate','insufficient','50move','timevsinsufficient']);
 const HOW={checkmated:['by checkmate','by checkmate'],resigned:['by resignation','by resignation'],timeout:['on time','on time'],abandoned:['by abandonment','by abandonment'],
@@ -1487,21 +1491,54 @@ function miniBoard(fen,fl,last){const map=boardMap(fen);let q='',pc='';
  for(const s in map){const fx=s.charCodeAt(0)-97,ry=+s[1]-1;pc+=`<i class="pc ${map[s].c}${map[s].t.toUpperCase()}" style="transform:translate(${(fl?7-fx:fx)*100}%,${(fl?ry:7-ry)*100}%)"></i>`}
  return `<div class="board ob" role="img" aria-label="Position after the moves above"><div class="sqs">${q}</div><div class="pcs">${pc}</div></div>`}
 function pOpenings(){const root=oTree(),col=PL.ocol==='w'?'White':'Black';
- let nd=root;const ok=[];for(const s of PL.opath){const n=nd.k.get(s);if(!n)break;nd=n;ok.push(s)}PL.opath=ok;
- const c=new Chess();let last=null;for(const s of ok)last=c.move(s,{sloppy:true});const fen=c.fen(),ply=ok.length,mine=(ply%2===0)===(PL.ocol==='w');
+ const c=new Chess(),ok=[];let last=null;for(const s of PL.opath){const m=c.move(s,{sloppy:true});if(!m)break;last=m;ok.push(s)}PL.opath=ok;
+ let nd=root;for(const s of ok){nd=nd.k.get(s)||{a:[],k:new Map()}}const fen=c.fen(),ply=ok.length,mine=(ply%2===0)===(PL.ocol==='w');
  const lab=(s,i)=>(i%2?((i+1)/2)+'...':(i/2+1)+'.')+s;
  const top=`<div class="otop" id="otop"><div class="tabs" role="group" aria-label="Your colour"><button type="button" data-oc="w" aria-pressed="${PL.ocol==='w'}">As White</button><button type="button" data-oc="b" aria-pressed="${PL.ocol==='b'}">As Black</button></div>
   <nav class="crumbs" aria-label="Moves so far"><button type="button" data-op="-1">Start</button>${ok.map((s,i)=>`<button type="button" data-op="${i}">${esc(lab(s,i))}</button>`).join('')}</nav></div>`;
- if(!root.a.length)return top+`<p class="note">No games as ${col} for this time control in this period.</p>`;
+ if(!root.a.length&&!ply)return top+`<p class="note">No games as ${col} for this time control in this period.</p>`+topBlock(ok);
  const kids=[...nd.k].map(([s,n])=>({s,n})).sort((p,q)=>q.n.a.length-p.n.a.length),named=openIdx().get(fkey(fen));
  const rows=kids.slice(0,10).map(k=>`<button type="button" class="omv" data-om="${esc(k.s)}" aria-label="${esc(lab(k.s,ply))}, ${k.n.a.length} games, score ${pc(scoreOf(k.n.a))}"><b>${esc(lab(k.s,ply))}</b><span class="on">${k.n.a.length}</span>${wdlBar(k.n.a)}<span class="v">${pc(scoreOf(k.n.a))}</span></button>`).join('');
  const games=nd.a.slice().sort((p,q)=>q.end-p.end).slice(0,6);
  return top+`<div class="ogrid"><div class="obd">${miniBoard(fen,PL.ocol==='b',last)}<p class="oname">${named?esc(named.name):ply?'':'Starting position'}</p>
   <div class="row">${ply?'<button class="btn o" type="button" data-op="back">Back</button>':''}<a class="lk" href="${esc(lichess(fen))}" target="_blank" rel="noopener">Open in Lichess</a></div></div>
-  <div class="omoves"><h3>${mine?'Your moves here':'Their replies'}</h3><p class="sub">${nd.a.length} of your games as ${col} reached this position, and you scored ${pc(scoreOf(nd.a))}.${kids.length>10?` Showing the 10 most played of ${kids.length}.`:''}</p>
-  ${rows||'<p class="note">The tree stops after 12 moves, or your games left this position here.</p>'}
-  <div class="key"><span><i style="background:var(--win)"></i>Won</span><span><i style="background:var(--drawc)"></i>Drawn</span><span><i style="background:var(--loss)"></i>Lost</span></div></div></div>
-  <div class="ogames"><h3>Games from this position</h3><p class="sub">Opens the review at this move.</p><div class="plist">${games.map(x=>gmRow(x,ply)).join('')}</div></div>`}
+  <div class="omoves"><h3>${mine?'Your moves here':'Their replies'}</h3>${nd.a.length?`<p class="sub">${nd.a.length} of your games as ${col} reached this position, and you scored ${pc(scoreOf(nd.a))}.${kids.length>10?` Showing the 10 most played of ${kids.length}.`:''}</p>
+  ${rows||'<p class="note">The tree stops after 12 moves, or your games left this position here.</p>'}`:`<p class="sub">None of your games as ${col} reached this position.</p>`}
+  <div class="key"><span><i style="background:var(--win)"></i>Won</span><span><i style="background:var(--drawc)"></i>Drawn</span><span><i style="background:var(--loss)"></i>Lost</span></div>${topBlock(ok)}</div></div>
+  ${games.length?`<div class="ogames"><h3>Games from this position</h3><p class="sub">Opens the review at this move.</p><div class="plist">${games.map(x=>gmRow(x,ply)).join('')}</div></div>`:''}`}
+/* ---------- top players ---------- */
+const topKind=()=>PL.tc==='daily'?['daily','daily']:['live_rapid','rapid'];
+function topBlock(path){const [kind,lab]=topKind(),T=PL.top&&PL.top.kind===kind?PL.top:null,ply=path.length;
+ const head=`<div class="topb"><h3>Top ${lab} players</h3>`;
+ if(!T)return head+`<p class="sub">See what chess.com's top ${lab} players play from this position, from their recent games. This loads a few of their monthly archives.</p><button class="btn o" type="button" data-act="top">Load top players' games</button></div>`;
+ if(T.st==='load')return head+`<p class="sub"><span class="spin"></span>${esc(T.msg)}</p></div>`;
+ if(T.st==='err')return head+`<p class="sub">${esc(T.msg)}</p><button class="btn o" type="button" data-act="top">Try again</button></div>`;
+ const hit=T.games.filter(g=>g.sans.length>ply&&path.every((s,i)=>g.sans[i]===s)),stm=ply%2===0?'w':'b';
+ const who=`From ${T.games.length} recent games by ${T.players.map(p=>p.u).join(', ')}.`;
+ if(!hit.length)return head+`<p class="sub">None of their games reached this position. ${esc(who)}</p></div>`;
+ const m=new Map();for(const g of hit){const k=g.sans[ply];if(!m.has(k))m.set(k,[]);m.get(k).push(g)}
+ const asRes=g=>({res:g.r==='1/2-1/2'?'draw':(g.r==='1-0')===(stm==='w')?'win':'loss'});
+ const lab2=(s,i)=>(i%2?((i+1)/2)+'...':(i/2+1)+'.')+s;
+ const rows=[...m].sort((p,q)=>q[1].length-p[1].length).slice(0,6).map(([s,a])=>{const r=a.map(asRes);return `<button type="button" class="omv" data-om="${esc(s)}" aria-label="${esc(lab2(s,ply))}, ${a.length} games"><b>${esc(lab2(s,ply))}</b><span class="on">${a.length}</span>${wdlBar(r)}<span class="v">${pc(scoreOf(r))}</span></button>`}).join('');
+ const ex=hit.slice(0,3).map(g=>`<li><a class="lk" href="${esc(g.url)}" target="_blank" rel="noopener">${esc(g.w)} vs ${esc(g.b)}, ${esc(g.r)}</a></li>`).join('');
+ return head+`<p class="sub">${hit.length} of their games reached this position. Score is for the side to move. ${esc(who)}</p>${rows}<h4 class="exh">Example games on chess.com</h4><ul class="exl">${ex}</ul></div>`}
+async function loadTop(){const [kind,lab]=topKind(),id=++PL.topId,alive=()=>id===PL.topId,ctx={alive,retry:()=>{}};
+ const set=(st,msg)=>{if(!alive())return;PL.top={kind,st,msg,players:[],games:[]};if(PL.tab==='openings')renderPlayer()};
+ set('load','Reading the chess.com leaderboard.');
+ let lb;try{lb=await ccGet('https://api.chess.com/pub/leaderboards',ctx)}catch(e){set('err','chess.com would not share the leaderboard. Try again in a minute.');return}
+ const players=(Array.isArray(lb&&lb[kind])?lb[kind]:[]).filter(p=>/^[A-Za-z0-9_-]{2,30}$/.test(p.username||'')).slice(0,4).map(p=>({u:p.username,title:p.title||''}));
+ if(!players.length){set('err','The leaderboard was empty.');return}
+ const games=[],now=new Date();
+ for(let i=0;i<players.length;i++){const u=players[i].u;set('load',`Reading recent games by ${u} (${i+1} of ${players.length}).`);
+  for(let back=0;back<2;back++){const d=new Date(now.getFullYear(),now.getMonth()-back,1),url=`${CC_API}${u.toLowerCase()}/games/${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}`;
+   let r;try{r=await ccGet(url,ctx)}catch(e){if(!alive())return;continue}if(!alive())return;
+   const gs=Array.isArray(r&&r.games)?r.games:[];
+   for(const g of gs){if(g.rules&&g.rules!=='chess')continue;const w=g.white||{},b=g.black||{};if(!/^https:\/\/www\.chess\.com\//.test(g.url||''))continue;
+    games.push({sans:parseText(String(g.pgn||'').replace(/^[\s\S]*?\n\n/,'')).sans.slice(0,24),url:g.url,w:String(w.username||'?'),b:String(b.username||'?'),r:w.result==='win'?'1-0':b.result==='win'?'0-1':'1/2-1/2',end:+g.end_time||0})}
+   if(gs.length>=40)break}}
+ if(!alive())return;games.sort((p,q)=>q.end-p.end);
+ if(!games.length){set('err','chess.com did not share any of their recent games. Try again in a minute.');return}
+ PL.top={kind,st:'ok',players,games};if(PL.tab==='openings')renderPlayer()}
 const PVIEW={games:pGames,report:pReport,openings:pOpenings};
 function renderPlayer(){
  $('#pHead').innerHTML=pHead();const has=PL.games.length>0;$('#pTools').hidden=!has;
@@ -1523,6 +1560,7 @@ $('#pTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');
 $('#player').addEventListener('click',e=>{const t=e.target.closest('[data-gi],[data-act=pmore]');if(!t)return;
  if(t.dataset.act==='pmore'){PL.shown+=25;renderPlayer();return}
  const x=PL.games[+t.dataset.gi];if(!x)return;location.hash='review';ccLoadGame(x.g,PL.user,+t.dataset.ply||0)});
+$('#player').addEventListener('click',e=>{const tb=e.target.closest('[data-act=top]');if(tb){loadTop();return}});
 $('#player').addEventListener('click',e=>{const t=e.target.closest('[data-oc],[data-op],[data-om]');if(!t)return;
  if(t.dataset.oc){PL.ocol=t.dataset.oc;PL.opath=[]}else if(t.dataset.op==='back')PL.opath.pop();else if(t.dataset.op!=null)PL.opath=PL.opath.slice(0,+t.dataset.op+1);else PL.opath.push(t.dataset.om);
  renderPlayer();const h=$('#otop');if(h&&h.getBoundingClientRect().top<0)h.scrollIntoView({block:'start'})});
