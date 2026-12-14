@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess game debrief</title>
-<meta name="claude:search" content="A chess game review tool. Paste a screenshot of a chess.com move list and it reads the moves, replays them on a board you can step through, grades every move with the Stockfish engine and shows the best move. It also estimates your rating from the game and suggests openings and skills to study. Retro 1970s look with an orange, mustard and brown ring pattern, cream panels and a cream and terracotta board, like a post-game review or analysis board.">
+<meta name="claude:search" content="A chess game review tool. Paste a chess.com game link or a screenshot of the move list and it loads the moves, replays them on a board you can step through, grades every move with the Stockfish engine and shows the best move. It also estimates your rating from the game and suggests openings and skills to study. Retro 1970s look with an orange, mustard and brown ring pattern, cream panels and a cream and terracotta board, like a post-game review or analysis board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Geist:wght@400..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
@@ -85,6 +85,11 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
 .txtf label{font-weight:650}
 .txtf textarea{width:100%;font:16px/1.5 "Geist Mono",monospace;border-radius:16px;border:2px solid var(--ln);padding:12px 14px;background:var(--bg);color:var(--ink);resize:vertical}
 .txtf .row{display:flex;flex-wrap:wrap;gap:10px}
+.lf{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px 14px}
+.lf label{display:grid;gap:6px}
+.txtf input{width:100%;min-height:48px;font:inherit;font-size:16px;font-weight:400;border-radius:14px;border:2px solid var(--ln);padding:0 14px;background:var(--bg);color:var(--ink)}
+.txtf .hint{margin:0;color:var(--mu);font-size:14px}
+@media(max-width:700px){.lf{grid-template-columns:minmax(0,1fr)}}
 .err{color:light-dark(#B3261E,#FF8A7A);font-weight:560;margin:0}
 
 .rev{display:grid;grid-template-columns:minmax(0,1fr);gap:24px 32px;max-width:1240px;margin:0 auto}
@@ -258,10 +263,11 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
   <div class="wrap">
     <div class="dz" id="dz">
       <div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></div>
-      <div class="tx"><b id="dzTitle">Paste a screenshot of your chess.com move list</b><span id="dzSub">Press Cmd+V or Ctrl+V anywhere, drop an image here, or choose a file.</span></div>
+      <div class="tx"><b id="dzTitle">Paste a screenshot of your chess.com move list</b><span id="dzSub">Press Cmd+V or Ctrl+V anywhere to paste a screenshot, drop an image here, or choose a file.</span></div>
       <div class="act">
         <label class="btn w" for="file" id="dzShot">Choose image</label>
         <input type="file" id="file" accept="image/*" hidden>
+        <button class="btn o" id="linkBtn" type="button" hidden>Paste a link</button>
         <button class="btn o" id="textBtn" type="button">Type or paste moves</button>
         <label class="sel" for="depth"><span>Engine</span>
           <select id="depth"><option value="14">Fast</option><option value="18" selected>Standard</option><option value="22">Deep</option></select>
@@ -279,6 +285,15 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
       <p class="err" id="txtErr" hidden></p>
       <div class="row"><button class="btn w" type="submit">Analyse</button><button class="btn o" type="button" id="txtX">Cancel</button></div>
     </form>
+    <form class="txtf" id="linkf" hidden>
+      <div class="lf">
+        <label for="lnk">chess.com game link<input id="lnk" type="url" inputmode="url" placeholder="https://www.chess.com/game/live/..." autocomplete="off" spellcheck="false"></label>
+        <label for="lnkUser">Your chess.com username<input id="lnkUser" type="text" placeholder="username" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      </div>
+      <p class="hint">chess.com only shares finished games through each player's public archive, so the page finds the game there with your username. Your username is remembered in this browser.</p>
+      <p class="err" id="lnkErr" hidden></p>
+      <div class="row"><button class="btn w" type="submit">Find game</button><button class="btn o" type="button" id="lnkX">Cancel</button></div>
+    </form>
   </div>
 </section>
 
@@ -294,7 +309,7 @@ claude-header.top{display:flex;align-items:center;gap:12px;position:sticky;top:0
         <li><b>A rating guess</b> based on how accurately you played.</li>
         <li><b>A study plan</b> with openings and skills to work on next.</li>
       </ul>
-      <div class="row"><label class="btn p" for="file" id="startShot">Choose a screenshot</label><button class="btn" type="button" data-act="text" id="startText">Type or paste moves</button></div>
+      <div class="row"><label class="btn p" for="file" id="startShot">Choose a screenshot</label><button class="btn p" type="button" data-act="link" id="startLink" hidden>Paste a game link</button><button class="btn" type="button" data-act="text" id="startText">Type or paste moves</button></div>
     </div>
   </div>
 </section>
@@ -802,7 +817,7 @@ function renderReport(){
  const left=est==null?`<div><div class="elo">?</div><p>This game is too short to estimate a rating. Try a game with at least 6 moves each.</p></div>`:
  `<div><div class="accl">You played ${sideName} like a player rated about</div><div class="elo">${est}</div><div class="eloR">Likely range ${lo} to ${hi}</div>
  <p>Based on ${me.n} of your moves: ${Math.round(me.acc)}% accuracy, an average loss of ${Math.round(me.acpl)} centipawns per move, ${blun} blunder${blun===1?'':'s'} and ${mist} mistake${mist===1?'':'s'}. Your opponent's play counts for a little too, as online pairings match similar ratings. One game is a small sample, so treat this as a rough guide.</p>
- ${G.wr||G.br?`<p>The screenshot shows ratings of ${esc(G.wr||'?')} for White and ${esc(G.br||'?')} for Black.</p>`:''}</div>`;
+ ${(()=>{const my=G.side==='w'?G.wr:G.br,th=G.side==='w'?G.br:G.wr;return my&&th?`<p>The game lists your rating as ${esc(my)} and your opponent's as ${esc(th)}.</p>`:my||th?`<p>The game lists ${my?'your':"your opponent's"} rating as ${esc(my||th)}.</p>`:''})()}</div>`;
  const accB=(lab,st)=>`<div><div class="accl">${lab}</div><div class="accv">${st.acc!=null?Math.round(st.acc)+'%':'-'}</div><div class="bar"><i style="width:${st.acc||0}%"></i></div><div class="accs">${st.elo!=null?'Played like about '+Math.round(st.elo/50)*50:'Too few moves'}</div></div>`;
  const ph=[['Opening','o'],['Middlegame','m'],['Endgame','e']].filter(p=>me.ph[p[1]]!=null).map(p=>`<div class="ph"><span>${p[0]}</span><div class="bar"><i style="width:${me.ph[p[1]]}%"></i></div><b>${Math.round(me.ph[p[1]])}%</b></div>`).join('');
  rg.innerHTML=left+`<div><div class="acc">${accB('Your accuracy',me)}${accB('Opponent',op)}</div><div class="phs"><div class="accl">Your accuracy by phase</div>${ph}</div></div>`;
@@ -909,7 +924,7 @@ async function importImage(file){
  if(id!==runId)return;
  let sans=(Array.isArray(data&&data.moves)?data.moves:[]).map(x=>String(x||'').trim()).filter(x=>x&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x));
  if(!sans.length){status('error','No moves found','Try a tighter crop of the move list, or paste the moves as text.');return}
- const meta={times:data.times,result:data.result,white:data.white,black:data.black,whiteRating:data.whiteRating,blackRating:data.blackRating,side:G?G.side:'w'};
+ const meta={times:data.times,result:data.result,white:data.white,black:data.black,whiteRating:data.whiteRating,blackRating:data.blackRating,side:sideFor(data.white,data.black,null,G?G.side:'w')};
  let g=makeGame(sans,meta);
  if(g.error){status('read','Double-checking one move',`${moveLabel(g.error.i)}${g.error.tok} does not look legal, so Claude is taking a second look.`,null);
   try{const d2=await askJSON(s,fixPrompt(sans,g.error),{images:[img],modelTier:'complex'});const s2=(Array.isArray(d2&&d2.moves)?d2.moves:[]).map(x=>String(x||'').trim()).filter(Boolean);const g2=makeGame(s2,meta);if(!g2.error||g2.error.i>g.error.i){g=g2;sans=s2}}catch(e){}
@@ -968,6 +983,77 @@ function renderCoach(){
  <p class="note" style="margin-top:18px"><button class="btn" type="button" data-act="coach">Rewrite the report</button></p>`;
  out.querySelector('.cv').textContent=c.verdict;out.querySelector('.cs').textContent=c.story}
 
+/* ---------- chess.com links ---------- */
+const CC_RE=/chess\.com\/(?:analysis\/)?(?:game\/(live|daily)\/|(live|daily)\/game\/|game\/)(\d{4,})/i;
+const CC_API='https://api.chess.com/pub/player/';
+const WEB_URL='https://lewisjisaac.github.io/chess-post-mortem/';
+const isLinkOnly=t=>/^\s*\S+\s*$/.test(String(t||''))&&CC_RE.test(t);
+const idOf=u=>{const m=String(u||'').match(/\/(\d+)\/?(?:[?#].*)?$/);return m?m[1]:''};
+const savedUser=()=>{try{return localStorage.getItem('debrief.user')||''}catch(e){return ''}};
+function parseLink(t){const s=String(t||'').trim(),m=s.match(CC_RE);if(!m)return null;let user=null;
+ try{user=new URL(/^https?:/i.test(s)?s:'https://'+s).searchParams.get('username')}catch(e){}
+ return {url:s,type:(m[1]||m[2]||'').toLowerCase()||null,id:m[3],user:user&&/^[A-Za-z0-9_-]{2,30}$/.test(user)?user:null}}
+function sideFor(w,b,user,fb){const u=String(user||savedUser()).toLowerCase();if(u){if(String(w||'').toLowerCase()===u)return 'w';if(String(b||'').toLowerCase()===u)return 'b'}return fb}
+function parsePGN(t){t=String(t||'');const H={};for(const m of t.matchAll(/\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]/g))H[m[1]]=m[2];
+ const {sans,result}=parseText(t);
+ const clk=[...t.matchAll(/\[%clk\s+(\d+):(\d+):(\d+(?:\.\d+)?)\]/g)].map(m=>+m[1]*3600+ +m[2]*60+ +m[3]);
+ const tc=String(H.TimeControl||'').match(/^(\d+)(?:\+(\d+(?:\.\d+)?))?$/);let times=null;
+ if(tc&&clk.length===sans.length){const inc=+(tc[2]||0),last=[+tc[1],+tc[1]];times=clk.map((c,i)=>{const v=Math.max(0,Math.round((last[i%2]+inc-c)*10)/10);last[i%2]=c;return v})}
+ const start='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+ return {sans,result:['1-0','0-1','1/2-1/2'].includes(H.Result)?H.Result:result,times,white:H.White||'',black:H.Black||'',wr:+H.WhiteElo||null,br:+H.BlackElo||null,
+  odd:(!!H.Variant&&!/^standard$/i.test(H.Variant))||(!!H.FEN&&H.FEN.trim()!==start)}}
+async function ccGet(url){let r;try{r=await fetch(url)}catch(e){throw {code:'net'}}
+ if(r.status===404||r.status===410)throw {code:'404'};if(r.status===429)throw {code:'busy'};if(!r.ok)throw {code:'http',status:r.status};
+ try{return await r.json()}catch(e){throw {code:'http',status:r.status}}}
+async function findGame(L,user,id){
+ const a=await ccGet(CC_API+encodeURIComponent(user.toLowerCase())+'/games/archives');if(id!==runId)return null;
+ const months=(Array.isArray(a&&a.archives)?a.archives:[]).filter(u=>/^https:\/\/api\.chess\.com\//.test(u)).reverse();
+ for(let i=0;i<months.length;i++){
+  const ym=months[i].match(/(\d{4})\/(\d{2})\/?$/),mo=ym?new Date(+ym[1],+ym[2]-1,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'}):'an earlier month';
+  status('read','Finding your game',`Searching ${user}'s games from ${mo}.`,months.length>1?i/months.length:null);
+  const d=await ccGet(months[i]);if(id!==runId)return null;
+  const gs=Array.isArray(d&&d.games)?d.games:[];
+  const hit=gs.find(g=>idOf(g.url)===L.id&&(!L.type||String(g.url).includes('/'+L.type+'/')));if(hit)return hit;
+  if(L.type!=='daily'){const ids=gs.filter(g=>/\/live\//.test(g.url||'')).map(g=>+idOf(g.url)).filter(Boolean);if(ids.length&&Math.max(...ids)<+L.id)break}}
+ return null}
+function ccLabel(g){const tc=String(g.time_control||''),m=tc.match(/^(\d+)(?:\+(\d+))?$/),cls=String(g.time_class||'');
+ const t=m?(+m[2]?`${Math.round(+m[1]/60*10)/10}+${m[2]}`:`${Math.round(+m[1]/60*10)/10} min`):'';
+ const d=g.end_time?new Date(g.end_time*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+ return [[cls?cls[0].toUpperCase()+cls.slice(1):'',cls==='daily'?'':t].filter(Boolean).join(' '),d].filter(Boolean).join(', ')}
+function linkInClaude(){closeLink();status('error','Game links do not work inside Claude','Claude stops this page from contacting chess.com. Paste a screenshot of the move list instead, or open the web version of this page, where links work.');
+ const a=document.createElement('a');a.href=WEB_URL;a.target='_blank';a.rel='noopener';a.className='lk';a.textContent='Open the web version';$('#stX').append(' ',a)}
+function openLink(v,auto){if(inClaude()){linkInClaude();return}
+ closeText();$('#linkf').hidden=false;$('#lnkErr').hidden=true;if(v!=null)$('#lnk').value=v;
+ const L=parseLink($('#lnk').value),u=(L&&L.user)||$('#lnkUser').value.trim()||savedUser();$('#lnkUser').value=u;
+ if(auto&&L&&u){submitLink();return}
+ ($('#lnk').value&&!u?$('#lnkUser'):$('#lnk')).focus();$('#drop').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function closeLink(){$('#linkf').hidden=true;$('#lnkErr').hidden=true}
+function linkErr(msg,el){const e=$('#lnkErr');$('#linkf').hidden=false;e.hidden=false;e.textContent=msg;if(el)$(el).focus()}
+function submitLink(){const v=$('#lnk').value.trim(),u=$('#lnkUser').value.trim().replace(/^@/,''),L=parseLink(v);
+ if(!L){linkErr(v?'That does not look like a chess.com game link. It should look like https://www.chess.com/game/live/123456789.':'Paste the link to a chess.com game first.','#lnk');return}
+ if(!/^[A-Za-z0-9_-]{2,30}$/.test(u)){linkErr(u?'chess.com usernames only use letters, numbers, hyphens and underscores.':'Add your chess.com username, so the page can find the game in your archive.','#lnkUser');return}
+ importLink(L,u)}
+async function importLink(L,user){
+ stopAll();closeText();closeLink();setThumb(null);const id=++runId;
+ status('read','Finding your game',`Asking chess.com for ${user}'s game archive.`,null);
+ let g=null;
+ try{g=await findGame(L,user,id)}catch(e){if(id!==runId)return;const c=e&&e.code;
+  if(c==='404'){status('error','Player not found',`chess.com has no player called ${user}.`);linkErr('Check the spelling of your username.','#lnkUser');return}
+  if(c==='busy'){status('error','chess.com is busy','It asked the page to slow down. Wait a minute, then try again.');$('#linkf').hidden=false;return}
+  if(c==='http'){status('error','chess.com returned an error',`It answered with error ${e.status}. Try again in a minute, or paste the PGN instead. `+PGN_HINT);$('#linkf').hidden=false;return}
+  status('error','Could not reach chess.com','chess.com did not answer or turned the request away. Check your connection and try again in a minute, or paste the PGN instead. '+PGN_HINT);$('#linkf').hidden=false;return}
+ if(id!==runId)return;
+ if(!g){status('error','Game not found',`Game ${L.id} is not among ${user}'s finished games on chess.com.`);linkErr(`Check that the link is for one of ${user}'s games. A game that has only just finished can take a few minutes to appear.`);return}
+ const P=parsePGN(g.pgn);
+ if((g.rules&&g.rules!=='chess')||P.odd){status('error','This is not a standard chess game',g.rules&&g.rules!=='chess'?`It was played as ${g.rules==='chess960'?'Chess960':g.rules}. Only standard chess games can be reviewed.`:'It started from a custom position. Only games from the normal starting position can be reviewed.');return}
+ if(!P.sans.length){status('error','This game has no moves','There is nothing to review yet.');return}
+ const w=g.white||{},b=g.black||{},side=sideFor(w.username,b.username,user,G?G.side:'w');
+ const meta={times:P.times,result:P.result,white:w.username||P.white,black:b.username||P.black,whiteRating:w.rating||P.wr,blackRating:b.rating||P.br,side,label:ccLabel(g)};
+ const gm=makeGame(P.sans,meta);
+ if(gm.error){pendingMeta=meta;status('error','This game could not be read',`Move ${moveLabel(gm.error.i)}${gm.error.tok} did not load. Fix it in the box below, then press Analyse.`);openText(toText(P.sans),gm.error);return}
+ try{localStorage.setItem('debrief.user',(side==='w'?w.username:side==='b'?b.username:'')||user)}catch(e){}
+ startGame(gm,{coach:hasClaude===true})}
+
 /* ---------- flow ---------- */
 function stopAll(){runId++;Engine.stop();stopAuto()}
 function stopAuto(){if(autoT){clearInterval(autoT);autoT=null;$('#bPlay').innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';$('#bPlay').setAttribute('aria-label','Play through moves')}}
@@ -998,7 +1084,7 @@ async function runAnalysis(coach){
  if(coach&&!g.coach)runCoach()}
 function go(k,anim){if(!G)return;preview=null;k=clamp(k,0,G.fens.length-1);const a=anim&&k===ply+1;ply=k;drawBoard(a);card();markCurrent();players();drawGraph();$('#rng').value=String(ply);if(k!==lastPly){lastPly=k;clearTimeout(go.t);go.t=setTimeout(save,600)}}
 function setSide(s){if(!G||G.side===s)return;G.side=s;flip=s==='b';preview=null;for(let k=1;k<G.fens.length;k++)analysePly(G,k);if(REP)computeReport();renderAll(false);save()}
-function openText(v,err){const f=$('#txtf');f.hidden=false;if(v!=null)$('#txt').value=v;const e=$('#txtErr');
+function openText(v,err){closeLink();const f=$('#txtf');f.hidden=false;if(v!=null)$('#txt').value=v;const e=$('#txtErr');
  if(err){e.hidden=false;e.textContent=`${moveLabel(err.i)}${err.tok} is not legal in that position. Legal moves there: ${err.legal.slice(0,16).join(', ')}${err.legal.length>16?' and more':''}.`}else e.hidden=true;$('#txt').focus()}
 function closeText(){$('#txtf').hidden=true;$('#txtErr').hidden=true}
 function pgn(){const h=[['Event','Chess game debrief'],['White',G.white||'White'],['Black',G.black||'Black'],['Result',G.result]];if(G.opening)h.push(['ECO',G.opening.eco],['Opening',G.opening.name]);
@@ -1008,7 +1094,7 @@ function pgn(){const h=[['Event','Chess game debrief'],['White',G.white||'White'
 document.addEventListener('click',e=>{const t=e.target.closest('[data-k],[data-pv],[data-act]');if(!t)return;
  if(t.dataset.pv){const [k,i]=t.dataset.pv.split(':').map(Number);const a=G.an[k];if(!a)return;stopAuto();preview={k,i,line:a.bestLine};drawBoard(true);card();markCurrent();drawGraph();return}
  if(t.dataset.k){const k=+t.dataset.k;go(k,false);if(!t.closest('#ml')&&!t.closest('#mc'))$('#review').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return}
- const act=t.dataset.act;if(act==='back'){preview=null;go(ply,false)}else if(act==='ask')askMove(ply);else if(act==='coach')runCoach();else if(act==='text'){pendingMeta=null;openText(G?toText(G.sans):'');$('#drop').scrollIntoView({behavior:'smooth'})}});
+ const act=t.dataset.act;if(act==='back'){preview=null;go(ply,false)}else if(act==='ask')askMove(ply);else if(act==='coach')runCoach();else if(act==='link')openLink(null,false);else if(act==='text'){pendingMeta=null;openText(G?toText(G.sans):'');$('#drop').scrollIntoView({behavior:'smooth'})}});
 function step(d){if(!G)return;if(preview){const n=preview.i+d;if(n<0){preview=null;go(ply,false);return}if(n>=preview.line.length)return;preview.i=n;drawBoard(d>0);card();return}go(ply+d,d>0)}
 $('#bStart').onclick=()=>{stopAuto();go(0)};$('#bPrev').onclick=()=>{stopAuto();step(-1)};$('#bNext').onclick=()=>{stopAuto();step(1)};$('#bEnd').onclick=()=>{stopAuto();go(G.fens.length-1)};
 $('#bFlip').onclick=()=>{flip=!flip;drawBoard(false);players();};
@@ -1024,15 +1110,23 @@ document.addEventListener('keydown',e=>{if(!G||e.target.closest('input,textarea,
 {let sx=null,sy=null;const b=$('#board');b.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});b.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){stopAuto();step(dx<0?1:-1)}else if(Math.abs(dx)<6&&Math.abs(dy)<6){const r=b.getBoundingClientRect();stopAuto();step(e.clientX-r.left>r.width/2?1:-1)}})}
 $('#file').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)importImage(f)};
 document.addEventListener('paste',e=>{const cd=e.clipboardData;if(!cd)return;const f=[...(cd.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();importImage(f);return}
- if(e.target.closest&&e.target.closest('input,textarea,select'))return;const t=cd.getData('text/plain');if(t&&parseText(t).sans.length>=2){e.preventDefault();pendingMeta=null;openText(t.trim());$('#drop').scrollIntoView({behavior:'smooth'})}});
+ if(e.target.closest&&e.target.closest('input,textarea,select'))return;const t=cd.getData('text/plain');if(t&&isLinkOnly(t)){e.preventDefault();openLink(t.trim(),true);return}if(t&&parseText(t).sans.length>=2){e.preventDefault();pendingMeta=null;openText(t.trim());$('#drop').scrollIntoView({behavior:'smooth'})}});
 {const dz=$('#dz');let n=0;document.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){n++;dz.classList.add('over')}});document.addEventListener('dragleave',()=>{n=Math.max(0,n-1);if(!n)dz.classList.remove('over')});document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});document.addEventListener('drop',e=>{const f=e.dataTransfer&&[...e.dataTransfer.files].find(x=>/^image\//.test(x.type));n=0;dz.classList.remove('over');if(f){e.preventDefault();importImage(f)}})}
 $('#textBtn').onclick=()=>{pendingMeta=null;openText(G?toText(G.sans):'')};
 $('#txtX').onclick=closeText;
-$('#newBtn').onclick=()=>{$('#drop').scrollIntoView({behavior:'smooth'});$('#file').click()};
+$('#linkBtn').onclick=()=>openLink(null,false);
+$('#lnkX').onclick=closeLink;
+$('#linkf').onsubmit=e=>{e.preventDefault();submitLink()};
+$('#newBtn').onclick=()=>{$('#drop').scrollIntoView({behavior:'smooth'});if(inClaude())$('#file').click();else openLink(null,false)};
 $('#stop').onclick=()=>{if($('#stop').dataset.m==='resume'){runId++;runAnalysis(false);return}stopAll();status('error','Stopped',G&&G.evals.filter(Boolean).length<G.fens.length?'Analysis paused. Resume whenever you like.':'Nothing else is running.')};
-$('#txtf').onsubmit=e=>{e.preventDefault();const {sans,result}=parseText($('#txt').value);const er=$('#txtErr');
+$('#txtf').onsubmit=e=>{e.preventDefault();const v=$('#txt').value,er=$('#txtErr');
+ if(isLinkOnly(v)){openLink(v.trim(),true);return}
+ const P=parsePGN(v),sans=P.sans;
  if(!sans.length){er.hidden=false;er.textContent='Paste some moves first, for example 1. e4 e5 2. Nf3.';return}
- const meta=Object.assign({},pendingMeta||{},{side:G?G.side:'w'});if(result)meta.result=result;
+ if(P.odd){er.hidden=false;er.textContent='This PGN is a chess variant or starts from a custom position. Only standard games from the normal starting position can be reviewed.';return}
+ const meta=Object.assign({},pendingMeta||{});if(P.result)meta.result=P.result;if(P.times)meta.times=P.times;
+ if(P.white){meta.white=P.white;meta.whiteRating=P.wr}if(P.black){meta.black=P.black;meta.blackRating=P.br}
+ meta.side=sideFor(meta.white,meta.black,null,G?G.side:'w');
  const g=makeGame(sans,meta);if(g.error){openText(null,g.error);return}
  pendingMeta=null;closeText();setThumb(null);startGame(g,{coach:false})};
 $('#pgnBtn').onclick=async()=>{if(!G)return;const t=pgn(),b=$('#pgnBtn');try{await navigator.clipboard.writeText(t);b.textContent='Copied';setTimeout(()=>b.textContent='Copy PGN',1600)}catch(e){openText(t)}};
@@ -1049,9 +1143,11 @@ function start(data){
  startBoard();
  const g=data&&Array.isArray(data.sans)&&data.sans.length?makeGame(data.sans,data):null;
  if(g&&!g.error)startGame(g,{ply:+data.ply||0,coach:false});else document.body.classList.add('empty');
- const noClaude=()=>{hasClaude=false;$('#dzTitle').textContent='Paste your moves or PGN';$('#dzSub').textContent='Screenshot reading only works when this page is opened in Claude. '+PGN_HINT;
-  $('#dzShot').hidden=true;$('#textBtn').className='btn w';
-  $('#startNote').textContent='Paste the moves or a PGN of your game and Stockfish grades every move in your browser. Screenshot reading only works when this page is opened in Claude. Nothing is graded until you add a game.';$('#startShot').hidden=true;$('#startText').classList.add('p');
+ const noClaude=()=>{hasClaude=false;if(inClaude()){$('#dzTitle').textContent='Paste your moves or PGN';$('#dzSub').textContent='Screenshot reading needs Claude, which did not connect. '+PGN_HINT;$('#dzShot').hidden=true;$('#textBtn').className='btn w';$('#startShot').hidden=true;$('#startText').classList.add('p')}
+  else{$('#dzTitle').textContent='Paste a chess.com game link';$('#dzSub').textContent='Copy the link to a finished game on chess.com and press Cmd+V or Ctrl+V anywhere on this page. You can also paste the moves or a PGN. Screenshots only work when this page is opened in Claude.';
+  $('#dz .ic').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';
+  $('#dzShot').hidden=true;$('#linkBtn').hidden=false;$('#linkBtn').className='btn w';
+  $('#startNote').textContent='Paste a link to a chess.com game, or its moves or PGN, and Stockfish grades every move in your browser. Screenshots only work when this page is opened in Claude. Nothing is graded until you add a game.';$('#startShot').hidden=true;$('#startLink').hidden=false}
   if(G&&!preview){card();renderCoach()}};
  const probe=()=>getSampler(90000).then(s=>{if(s){hasClaude=true;if(G&&!preview){card();renderCoach()}}else noClaude()});
  if(inClaude())probe();else setTimeout(()=>{inClaude()?probe():noClaude()},1500)}
