@@ -472,7 +472,7 @@ Serve it over HTTP rather than opening the file directly: browsers block Web Wor
 | --- | --- |
 | Engine | Stockfish 18, the single-file JavaScript build of [stockfish.js](https://github.com/nmrugg/stockfish.js) (`stockfish@18.0.8`), loaded from unpkg into a Web Worker. About 10 MB on first load, then cached by the browser |
 | Chess rules | [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 from cdnjs, for move legality, notation and positions |
-| Pieces | The cburnett set, embedded as data URIs |
+| Pieces | The maestro set from Lichess, embedded unchanged as data URIs |
 | Fonts | Fraunces (headings), Geist and Geist Mono from Google Fonts |
 | Charts | Drawn by the page in SVG and HTML, no chart library. Colours were checked for colour-blind safety in light and dark mode |
 | Storage | Games are not saved: every visit starts empty. Only the engine setting (`debrief.depth`) and your chess.com username (`debrief.user`) are remembered, in the browser's local storage |
@@ -530,7 +530,7 @@ On the web version, the import bar leads with game links, the screenshot button 
 
 - **Stockfish** via [stockfish.js](https://github.com/nmrugg/stockfish.js) by Nathan Rugg and the Stockfish team, GPLv3. It is loaded at runtime from unpkg and not included in this repository.
 - **chess.js** by Jeff Hlywa, BSD 2-Clause, loaded from cdnjs.
-- **Chess pieces:** the cburnett set by Colin M.L. Burnett, CC BY-SA 3.0, embedded in `index.html`.
+- **Chess pieces:** the maestro set by sadsnake1, from [Lichess](https://github.com/lichess-org/lila/blob/master/COPYING.md), [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They are embedded unchanged in `index.html`, so this site stays non-commercial.
 - **Fonts:** Fraunces, Geist and Geist Mono, SIL Open Font License.
 - Game links and the Player view use chess.com's public Published-Data API.
 - Puzzle and analysis links go to [Lichess](https://lichess.org).
