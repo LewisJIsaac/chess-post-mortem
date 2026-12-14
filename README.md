@@ -2,6 +2,8 @@
 
 **Debrief** is a chess game review tool in a single HTML page. Give it a game and it replays the moves on a board, grades every move with Stockfish, explains what went wrong, shows the best move, guesses your rating and builds a study plan.
 
+The page opens empty. Nothing is graded, and the engine isn't even downloaded, until you submit a game.
+
 **Live page:** https://lewisjisaac.github.io/chess-post-mortem/
 
 ![The review screen: board with arrows for the best move and the punishing reply, a graded move card and the move list with times](docs/screenshots/review.png)
@@ -47,7 +49,9 @@
 
 ## Getting a game in
 
-The import bar sits at the top of the page.
+The page opens on an empty start screen. The import bar sits at the top, on the orange pattern.
+
+![The empty start screen with the import bar and a summary of what you get](docs/screenshots/start.png)
 
 ### From a chess.com screenshot
 
@@ -59,6 +63,8 @@ Claude reads the move list, including chess.com's piece icons, the move times an
 - If a move is still illegal, Claude looks at the screenshot again with the list of legal moves for that position.
 - If that still fails, the move box opens at the problem move and shows the legal options, so you can correct it by hand.
 
+If Claude isn't available, the page tells you which case applies. If the page isn't running inside Claude (for example on GitHub Pages), screenshots can't be read at all. If it is running inside Claude but Claude doesn't answer within 90 seconds, it asks you to reload and try again. Either way the move box opens so you can paste the moves instead.
+
 Once the moves are in, Stockfish grades the game in your browser, with live progress. Press **Stop** to pause and **Resume analysis** to carry on.
 
 ![Progress bar while the engine grades each position](docs/screenshots/analysing.png)
@@ -68,6 +74,8 @@ Once the moves are in, Stockfish grades the game in your browser, with live prog
 ### From moves or a PGN
 
 Press **Type or paste moves** and paste a full PGN or a plain move list such as `1. e4 e5 2. Nf3 Nf6`. Headers, comments, clock tags, variations and results are stripped out. Castling with zeros (`0-0`) and figurine notation (with piece symbols) also work.
+
+You can also paste a PGN or move list anywhere on the page, and the move box opens with it filled in.
 
 If a move is illegal, you see exactly which one, and what was legal in that position:
 
@@ -297,7 +305,7 @@ Serve it over HTTP rather than opening the file directly: browsers block Web Wor
 | Chess rules | [chess.js](https://github.com/jhlywa/chess.js) 0.10.3 from cdnjs, for move legality, notation and positions |
 | Pieces | The cburnett set, embedded as data URIs |
 | Fonts | Geist and Geist Mono from Google Fonts |
-| Storage | Your last game and its analysis are saved in the browser's local storage (`debrief.v1`, plus `debrief.depth` for the engine setting), so a reload keeps your review |
+| Storage | Games are not saved: every visit starts empty. Only the engine setting is remembered, in the browser's local storage (`debrief.depth`) |
 
 Your game data stays in your browser. The only exception is on claude.ai, where the screenshot and the engine review are sent to Claude.
 
@@ -314,12 +322,13 @@ Your game data stays in your browser. The only exception is on claude.ai, where 
 | Coach's read | Yes | No |
 | Explain with Claude | Yes | No |
 
-Outside claude.ai the page says screenshot reading isn't available and points you to the move box.
+Outside Claude, the import bar switches to moves and PGN: the screenshot button is hidden, and the bar explains how to copy the PGN from chess.com.
 
 ---
 
 ## Limitations
 
+- Reviews are not saved. Reloading or closing the page clears the game, so use **Copy PGN** if you want to come back to it.
 - The rating guess comes from a single game and depends on the engine's time per position. Expect it to move by around 100 points between runs.
 - Grades near the boundaries (for example Good versus Inaccuracy) can change between runs for the same reason.
 - The explanations are rule-based summaries of the engine lines. They name concrete things such as forks, hanging pieces, lost material and missed wins, but they don't name every positional idea. Use **Explain with Claude** or the Lichess link to dig deeper.
